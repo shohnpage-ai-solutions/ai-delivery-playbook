@@ -3,7 +3,7 @@
 **Use it when:** you are about to start a project and need one page everyone agrees on before work begins.
 **Time to fill in:** about 45 minutes, then 30 minutes with the sponsor to approve it.
 
-> Replace every [bracket]. Delete the grey guidance lines when you are done. If a section is hard to fill in, that is the point: it shows what is still undecided.
+> Replace every [bracket]. Delete this note and any instructions in brackets when you are done. If a section is hard to fill in, that is the point: it shows what is still undecided.
 
 ## 1. Purpose
 One sentence. Who is this for, and what will be different when it works?
