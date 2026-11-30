@@ -20,7 +20,7 @@ Ready-to-use project templates for running AI and automation work, with a worked
 | [02 RACI matrix](templates/02-raci-matrix.md) | A grid showing who does, who decides, who advises and who is told | People are unsure who decides what |
 | [03 RAID log](templates/03-raid-log.md) | One list of risks, assumptions, issues and dependencies, with owners | You need to track what could go wrong, reviewed weekly |
 | [04 Stakeholder update](templates/04-stakeholder-update.md) | A two-minute status report with a green, amber or red rating | You report to busy people on a schedule |
-| [05 Decision record](templates/05-decision-record-adr.md) | A short note explaining why a choice was made | A decision will be questioned later |
+| [05 Decision record](templates/05-decision-record.md) | A short note explaining why a choice was made | A decision will be questioned later |
 | [06 Launch checklist](templates/06-launch-checklist.md) | A go or no-go list covering data, quality, safety and rollback | Real users are about to rely on the solution |
 
 ## Worked example
