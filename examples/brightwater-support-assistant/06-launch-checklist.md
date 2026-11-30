@@ -26,11 +26,11 @@
 
 ## People and support
 - [x] One-page guide issued. (Sam Whitaker, week 2)
-- [x] Priya Raman watches the first two weeks.
-- [x] "Report a bad draft" button added.
+- [x] Priya Raman is assigned to watch the first two weeks. (Priya Raman, week 2)
+- [x] "Report a bad draft" button added. (Jordan Lee, week 2)
 
 ## If it goes wrong
-- [x] Rollback: switch off, agents return to the old process, about 5 minutes. (Jordan Lee)
+- [x] Rollback: switch off, agents return to the old process, about 5 minutes. (Jordan Lee, week 2)
 
 ## Go or no-go
 
