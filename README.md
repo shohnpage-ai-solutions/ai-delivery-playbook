@@ -29,6 +29,8 @@ Ready-to-use project templates for running AI and automation work, with a worked
 
 Also see [How an AI drafts a status update and a person signs it off](https://shohnpage-ai-solutions.github.io/ai-delivery-playbook/status-update-workflow/), a worked example of an AI workflow with a human sign-off, as a finished web page.
 
+Also see [Where a person must sign off on AI work, and where they do not](https://shohnpage-ai-solutions.github.io/ai-delivery-playbook/human-sign-off/), a second worked example, on deciding which AI work needs a person to approve it.
+
 ## How to adapt it
 
 - Delete any section that does not apply, but write down why in the document so the next reader knows it was a choice.
