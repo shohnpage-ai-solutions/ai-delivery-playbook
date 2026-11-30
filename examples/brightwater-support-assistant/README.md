@@ -3,7 +3,7 @@
 **Everything in this folder is invented.** Brightwater Logistics is a fictional regional delivery company. The people, numbers, dates and decisions are made up to show what a filled-in set of templates looks like.
 
 ## The story in one paragraph
-Brightwater's support team of 8 agents answers about 2,400 delivery questions a month. Most replies take too long because agents search three systems for the same facts. The company runs a 6-week pilot of an AI assistant that drafts a reply. An agent always reads, edits and sends it. Nothing goes to a customer without a person approving it.
+Brightwater's support team of 8 agents answers about 2,400 delivery questions a month (an invented figure). Most replies take too long because agents search three systems for the same facts. The company runs a 6-week pilot of an AI assistant that drafts a reply. An agent always reads, edits and sends it. Nothing goes to a customer without a person approving it.
 
 ## Read in this order
 1. [Charter](01-project-charter.md): what the project is and how success is measured
