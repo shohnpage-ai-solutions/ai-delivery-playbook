@@ -63,6 +63,8 @@ See the RACI template for who decides what.
 ## 9. Top risks
 List the three biggest here. Keep the full list in the RAID log.
 1. [Risk and its owner]
+2. [Risk and its owner]
+3. [Risk and its owner]
 
 ## 10. Approval
 [Sponsor name, date, and the words "approved to proceed"]
