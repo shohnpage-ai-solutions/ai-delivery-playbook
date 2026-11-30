@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A decision log for AI work</title>
+<meta name="description" content="What to write down when a team decides something about AI, and why: the life of one decision log entry, with the reasoning and sources behind each step.">
+<meta name="color-scheme" content="dark">
+<style>
+/* Style A: the ops console look. System fonts only, no scripts, no external requests. */
+:root{--bg:#020A14;--line:#0C4A60;--cyan:#14D1FF;--ink:#E6F1F7;--soft:#A3B8C6;--p:#14D1FF;--d:#5B9EFF;--r:#DB5CF0;--v:#FFB454;
+ --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:Menlo,Consolas,"Courier New",monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:17px/1.6 var(--sans);min-height:100vh;
+ background:radial-gradient(70% 50% at 82% 4%,rgba(10,58,82,.42),rgba(6,34,54,.14) 55%,rgba(2,10,20,0) 100%),
+ linear-gradient(rgba(20,209,255,.065) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(20,209,255,.065) 1px,transparent 1px) 0 0/48px 48px,var(--bg)}
+a{color:var(--cyan)}a:hover{color:#8FE3FA}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.wrap{max-width:900px;margin:0 auto;padding:0 22px}
+.tag{font:600 11.5px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--k,var(--cyan))}
+header{padding:48px 0 12px}
+h1{margin:14px 0 14px;font:700 clamp(28px,5vw,46px)/1.08 var(--sans);letter-spacing:.01em}
+.lede{margin:0;max-width:60ch;color:var(--soft);font-size:19px}
+h2{margin:0 0 12px;font:700 22px/1.2 var(--sans);letter-spacing:.02em}
+section{margin-top:46px}
+p{margin:0 0 12px;max-width:68ch}
+.panel{position:relative;background:rgba(4,18,31,.82);border:1px solid var(--line);padding:22px 22px 24px;box-shadow:0 0 22px rgba(20,209,255,.05)}
+.panel::before,.panel::after{content:"";position:absolute;width:13px;height:13px;border:0 solid var(--k,var(--cyan));pointer-events:none}
+.panel::before{top:-1px;left:-1px;border-top-width:1.5px;border-left-width:1.5px}.panel::after{right:-1px;bottom:-1px;border-bottom-width:1.5px;border-right-width:1.5px}
+
+/* flow graphic: a wide version and a tall version, one shown at a time */
+.flow{margin-top:18px}.flow svg{display:block;width:100%;height:auto}
+.flow .tall{display:none}
+svg text{font-family:var(--sans)}
+.mono{font-family:var(--mono)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 0;padding:0;list-style:none;font:600 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.legend li{display:flex;align-items:center;gap:8px}.legend i{flex:none;width:12px;height:12px;border:1.5px solid var(--k);background:color-mix(in srgb,var(--k) 22%,transparent)}
+
+/* why keep one */
+.whys{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:16px 0 0;padding:0;list-style:none}
+.whys li{border:1px solid var(--line);border-top:3px solid var(--cyan);padding:14px 14px 12px;background:rgba(2,10,20,.55)}
+.whys b{display:block;font:600 11px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin-bottom:6px}
+.whys p{margin:0;font-size:16px}
+
+/* the steps */
+ol.steps{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:18px}
+.step{border-left:3px solid var(--k)}
+.step h3{margin:6px 0 14px;font:700 21px/1.25 var(--sans)}
+.step .num{font:600 12px/1 var(--mono);letter-spacing:.22em;color:var(--k)}
+dl.facts{margin:0;display:grid;gap:12px}
+dl.facts div{display:grid;grid-template-columns:150px 1fr;gap:4px 16px}
+dt{font:600 11px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--k);padding-top:4px}
+dd{margin:0;max-width:62ch}
+
+details{margin-top:18px;border:1px solid var(--line);background:rgba(2,10,20,.55)}
+summary{cursor:pointer;list-style:none;padding:12px 14px;font:600 12px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--k);display:flex;gap:10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";flex:none;display:inline-block;width:18px;height:18px;line-height:15px;text-align:center;border:1.5px solid var(--k);font-size:15px}
+details[open] summary::before{content:"-"}
+details[open] summary{border-bottom:1px solid var(--line)}
+.more{padding:6px 16px 14px}
+.more h4{margin:16px 0 4px;font:600 11px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+.more p{margin:0 0 6px;font-size:16px}
+.note{border-left:2px solid var(--v);padding:2px 0 2px 12px;color:var(--soft);font-size:15.5px;margin:10px 0 0}
+
+/* the invented example entry */
+.entry{margin:16px 0 0;padding:16px 18px;border:1px dashed #12586f;background:rgba(255,255,255,.02);font:14.5px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.entry b{color:var(--r);font-weight:600}
+
+ul.plain{margin:0 0 12px;padding-left:20px;max-width:68ch}ul.plain li{margin:0 0 8px}
+.src li{margin:0 0 8px;overflow-wrap:anywhere}
+.conv{display:inline-block;font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#00131c;background:var(--soft);padding:3px 6px;margin-right:6px;vertical-align:1px}
+h3.sub{margin:18px 0 8px}
+footer{margin:48px 0 0;padding:16px 0 54px;border-top:1px solid var(--line);color:var(--soft);font-size:14.5px}
+
+@media (max-width:700px){
+ body{font-size:16.5px}header{padding-top:32px}
+ .wrap{padding:0 16px}
+ .flow .wide{display:none}.flow .tall{display:block;max-width:360px;margin:0 auto}
+ dl.facts div{grid-template-columns:1fr}dt{padding-top:0}
+ .panel{padding:18px 16px 20px}
+ .whys{grid-template-columns:1fr}
+ .entry{padding:14px 12px;font-size:13.5px}
+}
+@media print{
+ html,body{background:#fff!important;color:#111}.panel{border-color:#999;box-shadow:none;background:none}.panel::before,.panel::after{display:none}
+ .tag,dt,.step .num,summary,.more h4,.whys b,.entry b{color:#111!important}.lede,.note,footer{color:#444}a{color:#003a8c}.entry{color:#111}
+ details>*{display:block!important}.conv{background:#ddd;color:#111}
+ .flow .tall{display:none}.flow .wide{display:block}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="tag">// Worked example / AI governance</p>
+  <h1>A decision log for AI work</h1>
+  <p class="lede">What to write down when your team decides something about AI, and the reasons sources give for keeping that record.</p>
+</header>
+
+<main>
+<section aria-labelledby="problem">
+  <div class="panel">
+    <h2 id="problem"><span class="tag">// The problem</span></h2>
+    <p data-c="C1">Teams make many decisions about AI: which tool to use, what it may do, who checks its work, and when to change it. Without a record, people who join later meet those decisions with no explanation, and either accept them blindly or change them without knowing why they were made.</p>
+  </div>
+</section>
+
+<section aria-labelledby="why-h">
+  <div class="panel">
+    <h2 id="why-h"><span class="tag">// Why keep one</span></h2>
+    <p data-c="C56">Sources give four kinds of reason. None of them promises a particular result.</p>
+    <ul class="whys">
+      <li data-c="C2"><b>Memory and handover</b><p>The reasoning stays with the work when people change, so a later team can judge whether a decision still holds (architecture decision record practice).</p></li>
+      <li data-c="C3"><b>Accountability</b><p>NIST says documentation can support transparency, human review and accountability, and part of transparency is how decisions were made and by whom.</p></li>
+      <li data-c="C4"><b>Showing your working</b><p>UK regulator guidance on data protection says documenting the decisions you take helps you show that you comply.</p></li>
+      <li data-c="C5"><b>Explaining to people</b><p>UK regulator guidance on explaining AI says good records let you explain to a person how a decision about them was reached.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="flow-h">
+  <h2 id="flow-h"><span class="tag">// The life of one entry</span></h2>
+  <div class="panel flow">
+    <svg class="wide" viewBox="0 0 1100 360" role="img" aria-labelledby="fw-t fw-d">
+      <title id="fw-t">The life of one decision log entry, in five steps</title>
+      <desc id="fw-d">Five boxes in a row, left to right, joined by arrows. Step 1, prepare: a decision is needed; spot a choice worth a record, such as the tool, its limits, who checks it, a new version or an override. Step 2, prepare: write the context and the options, including what else was considered and why it was set aside. Step 3, decide: a named person decides; record their name, role and authority. Step 4, record: record it in one place, with the decision, reasons, date and status. Step 5, review: review it later; supersede, never erase. A dashed arrow runs from step 5 back to step 1: if the decision changes, write a new entry, mark the old one superseded, and start again.</desc>
+      <defs>
+        <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#4FB6D4"/></marker>
+        <marker id="arv" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#FFB454"/></marker>
+      </defs>
+      <g stroke-width="1.5">
+        <rect x="10" y="20" width="196" height="190" fill="#04212D" stroke="#14D1FF"/>
+        <rect x="230" y="20" width="196" height="190" fill="#04212D" stroke="#14D1FF"/>
+        <rect x="450" y="20" width="196" height="190" fill="#0A1A36" stroke="#5B9EFF"/>
+        <rect x="670" y="20" width="196" height="190" fill="#25102E" stroke="#DB5CF0"/>
+        <rect x="890" y="20" width="196" height="190" fill="#2A1D07" stroke="#FFB454"/>
+      </g>
+      <g stroke="#4FB6D4" stroke-width="1.6" marker-end="url(#ar)" fill="none">
+        <path d="M206 115 H226"/><path d="M426 115 H446"/><path d="M646 115 H666"/><path d="M866 115 H886"/>
+      </g>
+      <path d="M988 210 V280 H108 V216" stroke="#FFB454" stroke-width="1.6" stroke-dasharray="6 5" fill="none" marker-end="url(#arv)"/>
+      <g text-anchor="middle">
+        <text x="108" y="46" class="mono" font-size="12" letter-spacing="1.4" fill="#14D1FF">STEP 1 / PREPARE</text>
+        <text x="108" y="88" font-size="19" font-weight="700" fill="#D2F6FF">A decision</text><text x="108" y="111" font-size="19" font-weight="700" fill="#D2F6FF">is needed</text>
+        <text x="108" y="160" font-size="14" fill="#A3B8C6">Tool, limits, checks,</text><text x="108" y="180" font-size="14" fill="#A3B8C6">versions, overrides</text>
+        <text x="328" y="46" class="mono" font-size="12" letter-spacing="1.4" fill="#14D1FF">STEP 2 / PREPARE</text>
+        <text x="328" y="88" font-size="19" font-weight="700" fill="#D2F6FF">Write the context</text><text x="328" y="111" font-size="19" font-weight="700" fill="#D2F6FF">and the options</text>
+        <text x="328" y="160" font-size="14" fill="#A3B8C6">What else was considered,</text><text x="328" y="180" font-size="14" fill="#A3B8C6">and why it was set aside</text>
+        <text x="548" y="46" class="mono" font-size="12" letter-spacing="1.4" fill="#5B9EFF">STEP 3 / DECIDE</text>
+        <text x="548" y="88" font-size="19" font-weight="700" fill="#D6E6FF">A named</text><text x="548" y="111" font-size="19" font-weight="700" fill="#D6E6FF">person decides</text>
+        <text x="548" y="160" font-size="14" fill="#A3B8C6">Name, role,</text><text x="548" y="180" font-size="14" fill="#A3B8C6">and their authority</text>
+        <text x="768" y="46" class="mono" font-size="12" letter-spacing="1.4" fill="#DB5CF0">STEP 4 / RECORD</text>
+        <text x="768" y="88" font-size="19" font-weight="700" fill="#F8DBFF">Record it in</text><text x="768" y="111" font-size="19" font-weight="700" fill="#F8DBFF">one place</text>
+        <text x="768" y="160" font-size="14" fill="#A3B8C6">Decision, reasons,</text><text x="768" y="180" font-size="14" fill="#A3B8C6">date, status</text>
+        <text x="988" y="46" class="mono" font-size="12" letter-spacing="1.4" fill="#FFB454">STEP 5 / REVIEW</text>
+        <text x="988" y="88" font-size="19" font-weight="700" fill="#FFE9C7">Review it</text><text x="988" y="111" font-size="19" font-weight="700" fill="#FFE9C7">later</text>
+        <text x="988" y="160" font-size="14" fill="#A3B8C6">Supersede,</text><text x="988" y="180" font-size="14" fill="#A3B8C6">never erase</text>
+        <text x="548" y="312" class="mono" font-size="13" letter-spacing="1.2" fill="#FFB454">IF THE DECISION CHANGES</text>
+        <text x="548" y="338" font-size="16" fill="#FFE9C7">Write a new entry, mark the old one superseded, and start again at step 1</text>
+      </g>
+    </svg>
+    <svg class="tall" viewBox="0 0 360 1000" role="img" aria-labelledby="ft-t ft-d">
+      <title id="ft-t">The life of one decision log entry, in five steps</title>
+      <desc id="ft-d">Five boxes from top to bottom, joined by arrows. Step 1, prepare: a decision is needed. Step 2, prepare: write the context and the options. Step 3, decide: a named person decides. Step 4, record: record it in one place, with the decision, reasons, date and status. Step 5, review: review it later, and supersede rather than erase. Below, a dashed box: if the decision changes, write a new entry, mark the old one superseded, and start again at step 1.</desc>
+      <defs><marker id="ar2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#4FB6D4"/></marker></defs>
+      <g stroke-width="1.5">
+        <rect x="20" y="10" width="320" height="140" fill="#04212D" stroke="#14D1FF"/>
+        <rect x="20" y="180" width="320" height="140" fill="#04212D" stroke="#14D1FF"/>
+        <rect x="20" y="350" width="320" height="140" fill="#0A1A36" stroke="#5B9EFF"/>
+        <rect x="20" y="520" width="320" height="140" fill="#25102E" stroke="#DB5CF0"/>
+        <rect x="20" y="690" width="320" height="140" fill="#2A1D07" stroke="#FFB454"/>
+        <rect x="20" y="864" width="320" height="120" fill="none" stroke="#FFB454" stroke-dasharray="6 5"/>
+      </g>
+      <g stroke="#4FB6D4" stroke-width="1.6" marker-end="url(#ar2)" fill="none">
+        <path d="M180 150 V176"/><path d="M180 320 V346"/><path d="M180 490 V516"/><path d="M180 660 V686"/>
+      </g>
+      <g text-anchor="middle">
+        <text x="180" y="40" class="mono" font-size="11" letter-spacing="1.6" fill="#14D1FF">STEP 1 / PREPARE</text>
+        <text x="180" y="76" font-size="18" font-weight="700" fill="#D2F6FF">A decision is needed</text>
+        <text x="180" y="108" font-size="14" fill="#A3B8C6">Tool, limits, checks,</text><text x="180" y="128" font-size="14" fill="#A3B8C6">versions, overrides</text>
+        <text x="180" y="210" class="mono" font-size="11" letter-spacing="1.6" fill="#14D1FF">STEP 2 / PREPARE</text>
+        <text x="180" y="246" font-size="18" font-weight="700" fill="#D2F6FF">Write the context and options</text>
+        <text x="180" y="278" font-size="14" fill="#A3B8C6">What else was considered,</text><text x="180" y="298" font-size="14" fill="#A3B8C6">and why it was set aside</text>
+        <text x="180" y="380" class="mono" font-size="11" letter-spacing="1.6" fill="#5B9EFF">STEP 3 / DECIDE</text>
+        <text x="180" y="416" font-size="18" font-weight="700" fill="#D6E6FF">A named person decides</text>
+        <text x="180" y="448" font-size="14" fill="#A3B8C6">Name, role,</text><text x="180" y="468" font-size="14" fill="#A3B8C6">and their authority</text>
+        <text x="180" y="550" class="mono" font-size="11" letter-spacing="1.6" fill="#DB5CF0">STEP 4 / RECORD</text>
+        <text x="180" y="586" font-size="18" font-weight="700" fill="#F8DBFF">Record it in one place</text>
+        <text x="180" y="618" font-size="14" fill="#A3B8C6">Decision, reasons,</text><text x="180" y="638" font-size="14" fill="#A3B8C6">date, status</text>
+        <text x="180" y="720" class="mono" font-size="11" letter-spacing="1.6" fill="#FFB454">STEP 5 / REVIEW</text>
+        <text x="180" y="756" font-size="18" font-weight="700" fill="#FFE9C7">Review it later</text>
+        <text x="180" y="788" font-size="14" fill="#A3B8C6">Supersede, never erase</text>
+        <text x="180" y="894" class="mono" font-size="11" letter-spacing="1.4" fill="#FFB454">IF THE DECISION CHANGES</text>
+        <text x="180" y="924" font-size="15" fill="#FFE9C7">Write a new entry, mark the</text><text x="180" y="946" font-size="15" fill="#FFE9C7">old one superseded, and</text><text x="180" y="968" font-size="15" fill="#FFE9C7">start again at step 1</text>
+      </g>
+    </svg>
+    <ul class="legend" aria-label="Key">
+      <li style="--k:var(--p)"><i></i>Prepare: steps 1 and 2</li><li style="--k:var(--d)"><i></i>Decide: step 3</li><li style="--k:var(--r)"><i></i>Record: step 4</li><li style="--k:var(--v)"><i></i>Review: step 5 and the loop</li>
+    </ul>
+    <p class="note" data-c="C6"><span class="conv">Convention</span>The parts of an entry come from sources, but splitting its life into these five steps is this example's choice. Each step is written out in words below, so the picture is not the only way to follow it.</p>
+  </div>
+</section>
+
+<section aria-labelledby="steps-h">
+  <h2 id="steps-h"><span class="tag">// The steps</span></h2>
+  <p>Open "More detail" under each step for notes written for project managers and for developers.</p>
+  <ol class="steps">
+
+    <li class="panel step" style="--k:var(--p)">
+      <span class="num">STEP 1 / PREPARE</span>
+      <h3>A decision is needed: spot a choice worth a record</h3>
+      <dl class="facts">
+        <div data-c="C7"><dt>Examples</dt><dd>Approving an AI tool or model for a use, setting what it may and may not do, deciding who checks its output, moving to a new version, and retiring it. Sources name each of these as something to document or govern.</dd></div>
+        <div data-c="C8"><dt>What counts</dt><dd>Sources agree that significant decisions deserve a record, but none we read gives one list of what counts as significant.</dd></div>
+        <div data-c="C9"><dt>Rule of thumb</dt><dd><span class="conv">Convention</span>If you would struggle to explain the choice to a newcomer in six months without notes, log it.</dd></div>
+      </dl>
+      <details><summary>More detail</summary>
+        <div class="more">
+          <h4>For project managers</h4>
+          <p data-c="C10">The PRINCE2 wiki separates formal issues that need a decision, which go in an issue register, from informal notes, which go in a daily log that is mainly a private reference for the project manager.</p>
+          <p data-c="C11"><span class="conv">Convention</span>Decisions about AI that affect people outside the project team belong in the shared log, not in a private notebook.</p>
+          <h4>For developers</h4>
+          <p data-c="C12">Architecture practice calls these architecturally significant decisions and keeps one record per decision, numbered in order, with numbers never reused.</p>
+          <p data-c="C13">UK regulator guidance on explaining AI suggests recording each model update and how it changed, so you can explain why one version's output differs from another's.</p>
+          <h4>Not the same thing</h4>
+          <p data-c="C14">A decision log records choices people make. It is different from the automatic event logs a system writes about its own running. The EU AI Act has its own rules on automatic logs for systems it classes as high risk; this page does not cover them or tell you whether they apply to you.</p>
+        </div>
+      </details>
+    </li>
+
+    <li class="panel step" style="--k:var(--p)">
+      <span class="num">STEP 2 / PREPARE</span>
+      <h3>Write the context and the options</h3>
+      <dl class="facts">
+        <div data-c="C15"><dt>Context</dt><dd>The forces behind the decision (technical, business, people), stated neutrally.</dd></div>
+        <div data-c="C16"><dt>Options</dt><dd>What else was considered, and why it was set aside.</dd></div>
+        <div data-c="C17"><dt>Keeping today's way</dt><dd><span class="conv">Convention</span>List "carry on as we are" as one of the options, so the record shows it was weighed.</dd></div>
+      </dl>
+      <details><summary>More detail</summary>
+        <div class="more">
+          <h4>For project managers</h4>
+          <p data-c="C18">In the PRINCE2 wiki's issue handling, the project manager identifies the options and weighs their impact before recommending one, and the decision comes after that.</p>
+          <h4>For developers</h4>
+          <p data-c="C19">UK regulator guidance on explaining AI suggests recording why a model was chosen, what data was used, which performance measures were picked, and the trade offs for the people affected.</p>
+          <h4>What to log</h4>
+          <p data-c="C20"><span class="conv">Convention</span>Two or three sentences of context and one line per option is enough for most entries. Link to longer papers rather than pasting them in.</p>
+        </div>
+      </details>
+    </li>
+
+    <li class="panel step" style="--k:var(--d)">
+      <span class="num">STEP 3 / DECIDE</span>
+      <h3>A named person decides</h3>
+      <dl class="facts">
+        <div data-c="C21"><dt>Who</dt><dd>Record who made the decision and who is ultimately responsible for it.</dd></div>
+        <div data-c="C22"><dt>Authority</dt><dd>Who may decide is set by your organisation, and sources differ. The PRINCE2 wiki names the project manager, a change authority or the project board, depending on the issue.</dd></div>
+      </dl>
+      <details><summary>More detail</summary>
+        <div class="more">
+          <h4>For project managers</h4>
+          <p data-c="C23">The NIST AI RMF Playbook suggests policies for approving, conditionally approving and turning down AI deployments.</p>
+          <p data-c="C24"><span class="conv">Convention</span>If the approval has conditions, write the conditions into the entry, so a reviewer can check they are still met.</p>
+          <h4>For developers</h4>
+          <p data-c="C25"><span class="conv">Convention</span>Link the entry from the change that carries out the decision, and link the change from the entry, so either one leads to the other.</p>
+          <h4>About names</h4>
+          <p data-c="C26">The UK government's Algorithmic Transparency Recording Standard asks for the role title of the senior responsible owner, not a personal name. <span class="conv">Convention</span>In any copy shared outside the team, record the decider by role.</p>
+        </div>
+      </details>
+    </li>
+
+    <li class="panel step" style="--k:var(--r)">
+      <span class="num">STEP 4 / RECORD</span>
+      <h3>Record it in one place</h3>
+      <dl class="facts">
+        <div data-c="C27"><dt>What to write</dt><dd>A short title, the date, the status, the decision, the reasons, and the consequences, good and bad.</dd></div>
+        <div data-c="C28"><dt>Where</dt><dd>One shared place, kept with the work it describes.</dd></div>
+        <div data-c="C29"><dt>How long</dt><dd>Short. Architecture practice suggests one or two pages at most, so people actually read and update it.</dd></div>
+      </dl>
+      <details><summary>More detail</summary>
+        <div class="more">
+          <h4>For project managers</h4>
+          <p data-c="C30">Architecture practice uses the status values proposed, accepted, deprecated and superseded. The PRINCE2 wiki asks for entries clear enough to understand weeks or months later.</p>
+          <h4>For developers</h4>
+          <p data-c="C31">Architecture practice keeps these records in the project's own repository, next to the code. Many templates exist, and the sources we read do not require any one of them. UK regulator guidance on explaining AI says it prescribes no single format.</p>
+          <h4>Keep personal data out</h4>
+          <p data-c="C32">UK regulator guidance on personal data says to hold only what you need for your purpose, and no more.</p>
+          <p data-c="C33"><span class="conv">Convention</span>Describe the decision, not the people it affects. Leave out names and details of customers or staff, and point to any individual case in the system where it is already kept and protected.</p>
+        </div>
+      </details>
+    </li>
+
+    <li class="panel step" style="--k:var(--v)">
+      <span class="num">STEP 5 / REVIEW</span>
+      <h3>Review it later, and supersede rather than erase</h3>
+      <dl class="facts">
+        <div data-c="C34"><dt>When</dt><dd>NIST calls for planned, periodic review of AI risk management, with the frequency decided in advance. <span class="conv">Convention</span>Give each entry a review date or a trigger, such as a new model version.</dd></div>
+        <div data-c="C35"><dt>If it changes</dt><dd>Keep the old entry, mark it superseded, and point it to the new one. It was the decision at the time, so it stays in the history.</dd></div>
+      </dl>
+      <details><summary>More detail</summary>
+        <div class="more">
+          <h4>For project managers</h4>
+          <p data-c="C36">The PRINCE2 wiki says the lessons log is often updated at the end of each stage. <span class="conv">Convention</span>Read open decision entries at the same time.</p>
+          <p data-c="C37">The NIST AI RMF Playbook suggests telling staff about substantial changes to an AI system and having them acknowledge the change.</p>
+          <h4>For developers</h4>
+          <p data-c="C38">UK regulator audit guidance on human review expects a log of when a person overrides an AI decision, and the reasons for each override. <span class="conv">Convention</span>If overrides show a pattern, that is a decision worth its own entry.</p>
+          <h4>Retiring a system</h4>
+          <p data-c="C39">The NIST AI RMF Playbook suggests decommissioning policies that say where, and for how long, retired systems and related records are kept.</p>
+        </div>
+      </details>
+    </li>
+  </ol>
+</section>
+
+<section aria-labelledby="ex-h">
+  <div class="panel" style="--k:var(--r)">
+    <h2 id="ex-h"><span class="tag">// One entry, invented</span></h2>
+    <p data-c="C40"><span class="conv">Convention</span>This entry is invented. The company, roles, tool and dates are made up to show the shape of an entry, not a real decision.</p>
+<pre class="entry" aria-label="Invented example entry"><b>Entry 014</b>  (invented)
+<b>Title:</b> AI drafts first replies to supplier questions
+<b>Status:</b> Accepted
+<b>Date:</b> 4 March 2026
+<b>Decided by:</b> Head of Purchasing (role recorded, not name)
+<b>Context:</b> Supplier questions wait days for a reply. The team wants
+faster first drafts without letting anything go out unchecked.
+<b>Options:</b>
+  A. Carry on as we are, all replies written by hand.
+  B. AI drafts each reply; a person edits and sends it.
+  C. AI sends replies directly.
+<b>Decision:</b> Option B.
+<b>Reasons:</b> Replies go out under the company's name, so a person
+sends each one. C was set aside for that reason. A was set aside
+because drafting is the slow part.
+<b>Conditions:</b> Only the approved tool. No prices quoted in drafts.
+<b>Consequences:</b> Staff need a short briefing. Drafts may be wrong
+and must be read in full before sending.
+<b>Review:</b> 4 June 2026, or sooner if the tool's model version changes.
+<b>Supersedes:</b> None.
+<b>Personal data in this entry:</b> None.</pre>
+  </div>
+</section>
+
+<section aria-labelledby="fit-h">
+  <div class="panel">
+    <h2 id="fit-h"><span class="tag">// Make it fit your company</span></h2>
+    <p data-c="C41"><span class="conv">Convention</span>You do not need a new app. A decision log can live in tools your team already uses.</p>
+    <ul class="plain" data-c="C42">
+      <li><strong>A shared document or spreadsheet.</strong> One row or section per decision, numbered in order.</li>
+      <li><strong>A page in the team's wiki.</strong> One page per decision, with a list page that links them all.</li>
+      <li><strong>Next to the code.</strong> One short text file per decision in the repository, for decisions developers carry out.</li>
+      <li><strong>Your task tracker.</strong> A link from each related task to its log entry.</li>
+    </ul>
+    <p data-c="C43"><strong>Settle these first:</strong> who may decide what, what counts as worth logging, where the log lives, who reviews it and how often, and how long entries are kept. <span class="conv">Convention</span>Your organisation sets each of these; no source we read sets them for you.</p>
+    <p data-c="C44">A project governance article from APM argues that governance should be designed around decisions, not paperwork. <span class="conv">Convention</span>Keep the log as light as your decisions allow.</p>
+  </div>
+</section>
+
+<section aria-labelledby="src-h">
+  <div class="panel src">
+    <h2 id="src-h"><span class="tag">// Sources and limits</span></h2>
+    <p data-c="C45">This page describes an example practice. It is not a standard, and the five steps and every item marked Convention are this example's choices. This is not legal advice, and the page does not tell you what any law requires. The example entry is invented. The research note behind this page is in this project's research folder. Every source listed below was opened and read on 2026-11-30.</p>
+
+    <h3 class="tag sub" style="--k:var(--soft)">Where practice varies</h3>
+    <ul class="plain">
+      <li data-c="C46"><strong>Formal or light.</strong> Project methods such as PRINCE2 keep formal registers alongside an informal daily log. Architecture practice keeps short records, one per decision. UK regulator guidance on explaining AI asks for more detail where the stakes for people are higher.</li>
+      <li data-c="C47"><strong>Who may decide.</strong> Sources name different deciders: a project manager, a change authority, a project board, or a senior responsible owner. Your organisation decides.</li>
+      <li data-c="C48"><strong>How long to keep entries.</strong> No source we read sets a period for keeping a decision log. UK regulator guidance says UK data protection law sets no fixed time limits for personal data and asks organisations to set and document their own. The EU AI Act sets a minimum period for keeping the automatic logs of high risk systems, which are a different kind of record.</li>
+      <li data-c="C49"><strong>What counts as a decision.</strong> Sources agree significant decisions deserve a record but do not share one definition of significant.</li>
+      <li data-c="C50"><strong>Templates.</strong> Many templates exist. No source we read requires a particular one.</li>
+    </ul>
+
+    <h3 class="tag sub" style="--k:var(--soft)">Limits</h3>
+    <ul class="plain">
+      <li data-c="C51">Several UK regulator pages say they are under review because of the Data (Use and Access) Act, so their guidance may change.</li>
+      <li data-c="C52">The EU AI Act text was read from a public reproduction, not the official journal. Check the official text before relying on it.</li>
+      <li data-c="C53">The PRINCE2 wiki is published by EMPII Group, not by the owners of PRINCE2. The APM source is a blog article, not a standard.</li>
+      <li data-c="C54">One NIST page did not open through the automated reader; its PDF was read from a downloaded copy instead. No page that failed to open is cited here.</li>
+      <li data-c="C55">This page makes no claim that a decision log improves any outcome. It describes a practice, with an invented example and no products.</li>
+    </ul>
+
+    <h3 class="tag sub" style="--k:var(--soft)">Sources read</h3>
+    <ol class="plain src">
+      <li>Documenting Architecture Decisions (2011), Michael Nygard, Cognitect blog. <a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions">cognitect.com</a></li>
+      <li>Architectural Decision Records, adr.github.io. <a href="https://adr.github.io/">adr.github.io</a></li>
+      <li>Daily log, PRINCE2 wiki by EMPII Group. Not an AXELOS publication. <a href="https://prince2.wiki/management-products/daily-log/">prince2.wiki/management-products/daily-log</a></li>
+      <li>Issue register, PRINCE2 wiki by EMPII Group. <a href="https://prince2.wiki/management-products/issue-register/">prince2.wiki/management-products/issue-register</a></li>
+      <li>Issue report, PRINCE2 wiki by EMPII Group. <a href="https://prince2.wiki/management-products/issue-report/">prince2.wiki/management-products/issue-report</a></li>
+      <li>Lessons log, PRINCE2 wiki by EMPII Group. <a href="https://prince2.wiki/management-products/lessons-log/">prince2.wiki/management-products/lessons-log</a></li>
+      <li>AI Risk Management Framework (AI RMF 1.0), NIST AI 100-1 (2023), US National Institute of Standards and Technology. Voluntary. <a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">nvlpubs.nist.gov</a></li>
+      <li>AI RMF Playbook, Govern section, NIST. <a href="https://airc.nist.gov/airmf-resources/playbook/govern/">airc.nist.gov</a></li>
+      <li>EU AI Act, Article 12, Record keeping. Public reproduction. <a href="https://artificialintelligenceact.eu/article/12/">artificialintelligenceact.eu/article/12</a></li>
+      <li>EU AI Act, Article 19, Automatically generated logs. Public reproduction. <a href="https://artificialintelligenceact.eu/article/19/">artificialintelligenceact.eu/article/19</a></li>
+      <li>Guide to accountability and governance, UK Information Commissioner's Office. Under review. <a href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/accountability-and-governance/guide-to-accountability-and-governance/">ico.org.uk</a></li>
+      <li>Explaining decisions made with AI, Part 3: Documentation, UK Information Commissioner's Office. Under review. <a href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/artificial-intelligence/explaining-decisions-made-with-artificial-intelligence/part-3-what-explaining-ai-means-for-your-organisation/documentation/">ico.org.uk</a></li>
+      <li>AI audit toolkit: Human review, UK Information Commissioner's Office. Under review. <a href="https://ico.org.uk/for-organisations/advice-and-services/audits/data-protection-audit-framework/toolkits/artificial-intelligence/human-review/">ico.org.uk</a></li>
+      <li>Principle (c): Data minimisation, UK Information Commissioner's Office. Under review. <a href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/data-minimisation/">ico.org.uk</a></li>
+      <li>Principle (e): Storage limitation, UK Information Commissioner's Office. Under review. <a href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/storage-limitation/">ico.org.uk</a></li>
+      <li>Algorithmic Transparency Recording Standard v2.1, UK government. Written for public sector bodies. <a href="https://gov.uk/government/publications/algorithmic-transparency-data-standard/algorithmic-transparency-recording-standard-v21">gov.uk</a></li>
+      <li>Why governance matters more than ever (2026), APM blog. <a href="https://www.apm.org.uk/blog/why-governance-matters-more-than-ever/">apm.org.uk</a></li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>A worked example from the ai-delivery-playbook project. Not legal advice. The example entry is invented. Nothing on this page runs code or collects anything.</p>
+</footer>
+</div>
+</body>
+</html>

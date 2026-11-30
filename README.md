@@ -35,6 +35,8 @@ Also see [A small AI governance playbook, and what goes in it](https://shohnpage
 
 Also see [An AI readiness checklist for a project office](https://shohnpage-ai-solutions.github.io/ai-delivery-playbook/pmo-ai-readiness/), a fourth worked example, a plain readiness checklist for a project office.
 
+Also see [A decision log for AI work](https://shohnpage-ai-solutions.github.io/ai-delivery-playbook/ai-decision-log/), a fifth worked example, on what to write down when a team decides something about AI.
+
 ## How to adapt it
 
 - Delete any section that does not apply, but write down why in the document so the next reader knows it was a choice.
