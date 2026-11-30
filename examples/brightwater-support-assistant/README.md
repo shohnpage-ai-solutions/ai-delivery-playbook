@@ -11,4 +11,4 @@ Brightwater's support team of 8 agents answers about 2,400 delivery questions a 
 3. [RAID log](03-raid-log.md): what could go wrong, week 3 snapshot
 4. [Status update](04-stakeholder-update.md): a week 3 update to leadership
 5. [Decision record](05-decision-record.md): why a person approves every reply
-6. [Launch checklist](06-launch-checklist.md): the pilot go or no-go, partly filled in
+6. [Launch checklist](06-launch-checklist.md): the pilot go or no-go, completed before going live
