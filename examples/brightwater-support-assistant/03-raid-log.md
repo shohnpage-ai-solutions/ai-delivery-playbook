@@ -22,7 +22,7 @@
 
 | ID | What is wrong now | Impact | Owner | Fix | Status |
 |---|---|---|---|---|---|
-| I1 | Drafts for "change my delivery" quote an old policy | 3 of 20 sampled replies edited | Jordan Lee | Update the policy page and retest, due week 4 | Open |
+| I1 | Drafts for "change my delivery" quote an old policy | 3 of 20 replies in the week 2 test were edited | Jordan Lee | Update the policy page and retest, due week 4 | Open |
 
 ## Dependencies
 
