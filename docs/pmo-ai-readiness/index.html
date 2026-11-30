@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An AI readiness checklist for a project office</title>
+<meta name="description" content="A plain list of open questions a project office can answer before it uses AI in its work, and a short path from the answers to a small first step, with the sources behind each question.">
+<meta name="color-scheme" content="dark">
+<style>
+/* Style A: the ops console look. System fonts only, no scripts, no external requests. */
+:root{--bg:#020A14;--line:#0C4A60;--cyan:#14D1FF;--ink:#E6F1F7;--soft:#A3B8C6;--q:#14D1FF;--a:#5B9EFF;--b:#DB5CF0;--c:#FFB454;
+ --sans:"Inter Tight","Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono","IBM Plex Mono",Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:17px/1.6 var(--sans);min-height:100vh;
+ background:radial-gradient(70% 50% at 82% 4%,rgba(10,58,82,.42),rgba(6,34,54,.14) 55%,rgba(2,10,20,0) 100%),
+ linear-gradient(rgba(20,209,255,.065) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(20,209,255,.065) 1px,transparent 1px) 0 0/48px 48px,var(--bg)}
+a{color:var(--cyan)}a:hover{color:#8FE3FA}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.wrap{max-width:900px;margin:0 auto;padding:0 22px}
+.tag{font:600 11.5px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--k,var(--cyan))}
+header{padding:48px 0 12px}
+h1{margin:14px 0 14px;font:700 clamp(28px,5vw,46px)/1.08 var(--sans);letter-spacing:.01em}
+.lede{margin:0;max-width:60ch;color:var(--soft);font-size:19px}
+h2{margin:0 0 12px;font:700 22px/1.2 var(--sans);letter-spacing:.02em}
+section{margin-top:46px}
+p{margin:0 0 12px;max-width:68ch}
+.panel{position:relative;background:rgba(4,18,31,.82);border:1px solid var(--line);padding:22px 22px 24px;box-shadow:0 0 22px rgba(20,209,255,.05)}
+.panel::before,.panel::after{content:"";position:absolute;width:13px;height:13px;border:0 solid var(--k,var(--cyan));pointer-events:none}
+.panel::before{top:-1px;left:-1px;border-top-width:1.5px;border-left-width:1.5px}.panel::after{right:-1px;bottom:-1px;border-bottom-width:1.5px;border-right-width:1.5px}
+
+/* flow graphic: a wide version and a tall version, one shown at a time */
+.flow{margin-top:18px}.flow svg{display:block;width:100%;height:auto}
+.flow .tall{display:none}
+svg text{font-family:var(--sans)}
+.mono{font-family:var(--mono)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 0;padding:0;list-style:none;font:600 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.legend li{display:flex;align-items:center;gap:8px}.legend i{flex:none;width:12px;height:12px;border:1.5px solid var(--k);background:color-mix(in srgb,var(--k) 22%,transparent)}
+.legend i.dash{border:0;border-top:2px dashed #4FB6D4;background:none;width:22px;height:2px}
+
+/* the steps */
+ol.steps{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:18px}
+.step{--k:var(--q);border-left:3px solid var(--k)}
+.step h3{margin:6px 0 14px;font:700 21px/1.25 var(--sans)}
+.step .num{font:600 12px/1 var(--mono);letter-spacing:.22em;color:var(--k)}
+dl.facts{margin:0;display:grid;gap:12px}
+dl.facts div{display:grid;grid-template-columns:150px 1fr;gap:4px 16px}
+dt{font:600 11px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--k);padding-top:4px}
+dd{margin:0;max-width:62ch}
+
+details{margin-top:18px;border:1px solid var(--line);background:rgba(2,10,20,.55)}
+summary{cursor:pointer;list-style:none;padding:12px 14px;font:600 12px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--k);display:flex;gap:10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";flex:none;display:inline-block;width:18px;height:18px;line-height:15px;text-align:center;border:1.5px solid var(--k);font-size:15px}
+details[open] summary::before{content:"\2212"}
+details[open] summary{border-bottom:1px solid var(--line)}
+.more{padding:6px 16px 14px}
+.more h4{margin:16px 0 4px;font:600 11px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+.more p{margin:0 0 6px;font-size:16px}
+.note{border-left:2px solid var(--c);padding:2px 0 2px 12px;color:var(--soft);font-size:15.5px;margin:10px 0 0}
+.mini{margin:12px 0 0;padding:12px 14px;border:1px dashed #12586f;background:rgba(255,255,255,.02);font-size:15.5px}
+.mini b{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--b)}
+
+/* checklist */
+.groups{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:18px 0 0}
+.group{border:1px solid var(--line);border-top:3px solid var(--k,var(--q));padding:14px 16px 10px;background:rgba(2,10,20,.55)}
+.group h3{margin:0 0 4px;font:700 18px/1.3 var(--sans)}
+.group .from{margin:0 0 10px;font:600 10.5px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+.group ol{margin:0;padding-left:22px}.group li{margin:0 0 9px;font-size:16px}
+.group .note{font-size:14.5px;margin:4px 0 6px}
+
+ul.plain{margin:0 0 12px;padding-left:20px;max-width:68ch}ul.plain li{margin:0 0 8px}
+.src li{margin:0 0 8px;overflow-wrap:anywhere}
+.conv{display:inline-block;font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#00131c;background:var(--soft);padding:3px 6px;margin-right:6px;vertical-align:1px}
+h3.sub{margin:18px 0 8px}
+footer{margin:48px 0 0;padding:16px 0 54px;border-top:1px solid var(--line);color:var(--soft);font-size:14.5px}
+
+@media (max-width:700px){
+ body{font-size:16.5px}header{padding-top:32px}
+ .wrap{padding:0 16px}
+ .flow .wide{display:none}.flow .tall{display:block;max-width:360px;margin:0 auto}
+ dl.facts div{grid-template-columns:1fr}dt{padding-top:0}
+ .panel{padding:18px 16px 20px}
+ .groups{grid-template-columns:1fr}
+}
+@media print{
+ html,body{background:#fff!important;color:#111}.panel,.group{border-color:#999;box-shadow:none;background:none}.panel::before,.panel::after{display:none}
+ .tag,dt,.step .num,summary,.more h4,.mini b,.group .from{color:#111!important}.lede,.note,footer{color:#444}a{color:#003a8c}
+ details>*{display:block!important}.conv{background:#ddd;color:#111}
+ .flow .tall{display:none}.flow .wide{display:block}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="tag">// Worked example / AI readiness</p>
+  <h1>An AI readiness checklist for a project office</h1>
+  <p class="lede">A plain list of questions a project office can answer before it uses AI in its work, and a way to turn the answers into a small first step.</p>
+</header>
+
+<main>
+<section aria-labelledby="problem">
+  <div class="panel">
+    <h2 id="problem"><span class="tag">// The problem</span></h2>
+    <p>A project office handles progress reports, risk logs, plans and documents, and AI tools can now draft or summarise parts of that work. The frameworks we read ask organisations to put rules, owners, training, records and a way to stop in place around AI use.</p>
+    <p><span class="conv">Convention</span>This checklist turns those into plain questions.</p>
+  </div>
+</section>
+
+<section aria-labelledby="touch-h">
+  <div class="panel">
+    <h2 id="touch-h"><span class="tag">// Where AI might touch a project office</span></h2>
+    <p>APM describes a project office's work as controls and reporting, assurance, a centre of excellence for methods and training, specialist support such as risk, planning and finance, and information management.</p>
+    <p>A 2024 UK government report on project delivery names uses such as drafting a first risk register or other project documents, pulling recommendations out of assurance reports, forecasting, and sharing lessons learned. The same report warns about poor data, bias, outputs that are accepted without question or dismissed, and sensitive information put into public tools.</p>
+    <p>Project offices are set up in different ways (inside one project, central, or a central hub with satellites), so who answers each question will differ.</p>
+    <p class="mini"><b>Invented example</b><br>A project office wants an AI tool to draft the weekly status report from task updates. The checklist below is what it would answer first.</p>
+  </div>
+</section>
+
+<section aria-labelledby="flow-h">
+  <h2 id="flow-h"><span class="tag">// The path at a glance</span></h2>
+  <div class="panel flow">
+    <svg class="wide" viewBox="0 0 1100 340" role="img" aria-labelledby="fw-t fw-d">
+      <title id="fw-t">Four steps from a plain checklist to a small first step</title>
+      <desc id="fw-d">Four boxes in a row, left to right, joined by arrows. Step 1: read the checklist together as a team. Step 2: answer each question yes, no or not sure, in your own notes. Step 3: every no or not sure is a gap, so list them. Step 4: choose one gap and take a small first step. A dashed line runs from step 4 back to step 1, labelled review on a schedule and start again.</desc>
+      <defs>
+        <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#4FB6D4"/></marker>
+      </defs>
+      <g stroke-width="1.5">
+        <rect x="10" y="20" width="236" height="200" fill="#04212D" stroke="#14D1FF"/>
+        <rect x="292" y="20" width="236" height="200" fill="#04212D" stroke="#14D1FF"/>
+        <rect x="574" y="20" width="236" height="200" fill="#2A1D07" stroke="#FFB454"/>
+        <rect x="856" y="20" width="236" height="200" fill="#25102E" stroke="#DB5CF0"/>
+      </g>
+      <g stroke="#4FB6D4" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar)" fill="none">
+        <path d="M246 120 H288"/><path d="M528 120 H570"/><path d="M810 120 H852"/>
+        <path d="M974 220 V280 H128 V226"/>
+      </g>
+      <g text-anchor="middle">
+        <text x="128" y="52" class="mono" font-size="13" letter-spacing="1.6" fill="#14D1FF">STEP 1 / READ</text>
+        <text x="128" y="100" font-size="19" font-weight="700" fill="#D2F6FF">Read the plain</text><text x="128" y="125" font-size="19" font-weight="700" fill="#D2F6FF">checklist together</text><text x="128" y="150" font-size="19" font-weight="700" fill="#D2F6FF">as a team</text>
+        <text x="410" y="52" class="mono" font-size="13" letter-spacing="1.6" fill="#14D1FF">STEP 2 / ANSWER</text>
+        <text x="410" y="100" font-size="18" font-weight="700" fill="#D2F6FF">Answer each one</text><text x="410" y="125" font-size="18" font-weight="700" fill="#D2F6FF">yes, no or not sure,</text><text x="410" y="150" font-size="18" font-weight="700" fill="#D2F6FF">in your own notes</text>
+        <text x="692" y="52" class="mono" font-size="13" letter-spacing="1.6" fill="#FFB454">STEP 3 / GAPS</text>
+        <text x="692" y="100" font-size="19" font-weight="700" fill="#FFE9C7">Every no or</text><text x="692" y="125" font-size="19" font-weight="700" fill="#FFE9C7">not sure is a gap.</text><text x="692" y="150" font-size="19" font-weight="700" fill="#FFE9C7">List them.</text>
+        <text x="974" y="52" class="mono" font-size="13" letter-spacing="1.6" fill="#DB5CF0">STEP 4 / FIRST STEP</text>
+        <text x="974" y="100" font-size="19" font-weight="700" fill="#F8DBFF">Choose one gap</text><text x="974" y="125" font-size="19" font-weight="700" fill="#F8DBFF">and take a small</text><text x="974" y="150" font-size="19" font-weight="700" fill="#F8DBFF">first step</text>
+        <text x="551" y="312" class="mono" font-size="13" font-weight="700" letter-spacing="1.4" fill="#A3B8C6">REVIEW ON A SCHEDULE, THEN START AGAIN</text>
+      </g>
+    </svg>
+    <svg class="tall" viewBox="0 0 360 860" role="img" aria-labelledby="ft-t ft-d">
+      <title id="ft-t">Four steps from a plain checklist to a small first step</title>
+      <desc id="ft-d">Four boxes from top to bottom, joined by arrows. Step 1: read the checklist together as a team. Step 2: answer each question yes, no or not sure, in your own notes. Step 3: every no or not sure is a gap, so list them. Step 4: choose one gap and take a small first step. A dashed line runs from step 4 back up to step 1, labelled review on a schedule and start again.</desc>
+      <defs><marker id="ar2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#4FB6D4"/></marker></defs>
+      <g stroke-width="1.5">
+        <rect x="40" y="10" width="310" height="150" fill="#04212D" stroke="#14D1FF"/>
+        <rect x="40" y="200" width="310" height="150" fill="#04212D" stroke="#14D1FF"/>
+        <rect x="40" y="390" width="310" height="150" fill="#2A1D07" stroke="#FFB454"/>
+        <rect x="40" y="580" width="310" height="150" fill="#25102E" stroke="#DB5CF0"/>
+      </g>
+      <g stroke="#4FB6D4" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar2)" fill="none">
+        <path d="M195 160 V196"/><path d="M195 350 V386"/><path d="M195 540 V576"/>
+        <path d="M40 655 H16 V85 H36"/>
+      </g>
+      <g text-anchor="middle">
+        <text x="195" y="42" class="mono" font-size="11" letter-spacing="1.6" fill="#14D1FF">STEP 1 / READ</text>
+        <text x="195" y="82" font-size="17" font-weight="700" fill="#D2F6FF">Read the plain checklist</text><text x="195" y="106" font-size="17" font-weight="700" fill="#D2F6FF">together as a team</text>
+        <text x="195" y="232" class="mono" font-size="11" letter-spacing="1.6" fill="#14D1FF">STEP 2 / ANSWER</text>
+        <text x="195" y="272" font-size="17" font-weight="700" fill="#D2F6FF">Answer each one yes, no</text><text x="195" y="296" font-size="17" font-weight="700" fill="#D2F6FF">or not sure, in your notes</text>
+        <text x="195" y="422" class="mono" font-size="11" letter-spacing="1.6" fill="#FFB454">STEP 3 / GAPS</text>
+        <text x="195" y="462" font-size="17" font-weight="700" fill="#FFE9C7">Every no or not sure</text><text x="195" y="486" font-size="17" font-weight="700" fill="#FFE9C7">is a gap. List them.</text>
+        <text x="195" y="612" class="mono" font-size="11" letter-spacing="1.6" fill="#DB5CF0">STEP 4 / FIRST STEP</text>
+        <text x="195" y="652" font-size="17" font-weight="700" fill="#F8DBFF">Choose one gap and</text><text x="195" y="676" font-size="17" font-weight="700" fill="#F8DBFF">take a small first step</text>
+        <text x="190" y="778" class="mono" font-size="11" font-weight="700" letter-spacing="1.4" fill="#A3B8C6">DASHED LINE: REVIEW ON A</text>
+        <text x="190" y="800" class="mono" font-size="11" font-weight="700" letter-spacing="1.4" fill="#A3B8C6">SCHEDULE, THEN START AGAIN</text>
+      </g>
+    </svg>
+    <ul class="legend" aria-label="Key">
+      <li style="--k:var(--q)"><i></i>Team works through the list</li><li style="--k:var(--c)"><i></i>Gaps found</li><li style="--k:var(--b)"><i></i>Small first step</li><li><i class="dash"></i>Review and start again</li>
+    </ul>
+    <p class="note"><span class="conv">Convention</span>The four steps and the idea of one first step are this example's choice. Comparing where you are with where you want to be, and closing gaps in your own order, comes from NIST. The steps are written out in words below, so the picture is not the only way to follow them.</p>
+  </div>
+</section>
+
+<section aria-labelledby="steps-h">
+  <h2 id="steps-h"><span class="tag">// The steps</span></h2>
+  <p>Open "More detail" for notes written for project managers and for developers.</p>
+  <ol class="steps">
+
+    <li class="panel step">
+      <span class="num">STEP 1 / READ</span>
+      <h3>Read the checklist together</h3>
+      <dl class="facts">
+        <div><dt>What to do</dt><dd><span class="conv">Convention</span>Go through the questions below with the people who do reporting, risk, planning and documents.</dd></div>
+        <div><dt>Why</dt><dd>NIST asks that decisions about AI risk draw on a range of people, disciplines and experience.</dd></div>
+      </dl>
+      <details><summary>More detail</summary>
+        <div class="more">
+          <h4>For project managers</h4>
+          <p><span class="conv">Convention</span>Bring the person who owns the office's methods, and anyone who already uses an AI tool, even informally.</p>
+          <h4>For developers</h4>
+          <p>Start a list of every AI tool and connection in use. NIST asks for an inventory of AI systems, and its Playbook suggests a named owner for each.</p>
+        </div>
+      </details>
+    </li>
+
+    <li class="panel step">
+      <span class="num">STEP 2 / ANSWER</span>
+      <h3>Answer yes, no or not sure</h3>
+      <dl class="facts">
+        <div><dt>What to do</dt><dd><span class="conv">Convention</span>Write one answer per question in your own notes, with a line on why.</dd></div>
+        <div><dt>Why</dt><dd><span class="conv">Convention</span>Not sure is an honest answer, and this example treats it as a gap.</dd></div>
+      </dl>
+      <details><summary>More detail</summary>
+        <div class="more">
+          <h4>What sources say</h4>
+          <p>The topics come from frameworks, but NIST says its actions are not a checklist and not an ordered set of steps. <span class="conv">Convention</span>This list is a starting point, not a complete set.</p>
+          <h4>For project managers</h4>
+          <p><span class="conv">Convention</span>Note where the evidence lives, such as the policy document or the training record.</p>
+          <h4>For developers</h4>
+          <p><span class="conv">Convention</span>Answer for the tool as it is set up today, not as it might be set up later.</p>
+        </div>
+      </details>
+    </li>
+
+    <li class="panel step" style="--k:var(--c)">
+      <span class="num">STEP 3 / GAPS</span>
+      <h3>List the gaps</h3>
+      <dl class="facts">
+        <div><dt>What to do</dt><dd><span class="conv">Convention</span>Every no and every not sure goes on a short list of gaps.</dd></div>
+        <div><dt>Why</dt><dd>NIST describes comparing where an organisation is today with where it wants to be, and says the comparison is likely to reveal gaps that action plans can address.</dd></div>
+      </dl>
+      <p class="mini"><b>Invented example</b><br>The office answers no to "could we keep working if the tool were stopped?" because nobody has written the status report by hand in months. That becomes a gap.</p>
+      <details><summary>More detail</summary>
+        <div class="more">
+          <h4>For project managers</h4>
+          <p><span class="conv">Convention</span>Give each gap an owner and keep the gaps in the log the office already uses for actions.</p>
+          <h4>For developers</h4>
+          <p><span class="conv">Convention</span>Write technical gaps plainly, for example: no record of which tool produced which document.</p>
+        </div>
+      </details>
+    </li>
+
+    <li class="panel step" style="--k:var(--b)">
+      <span class="num">STEP 4 / FIRST STEP</span>
+      <h3>Choose one gap and take a small first step</h3>
+      <dl class="facts">
+        <div><dt>What to do</dt><dd><span class="conv">Convention</span>Pick the gap that matters most to you and agree one small action that closes part of it.</dd></div>
+        <div><dt>Why</dt><dd>NIST says the order for closing gaps is driven by the organisation's own needs.</dd></div>
+      </dl>
+      <p class="mini"><b>Invented example</b><br>The first step is to write a one page manual way of producing the weekly status report, and to try it once.</p>
+      <details><summary>More detail</summary>
+        <div class="more">
+          <h4>What sources say</h4>
+          <p>A UK government report on project delivery favours trying things through pilots and scaling what works. The UK government AI Playbook says to start from a real user need, and to avoid high risk uses such as fully automated decisions about someone's health or safety.</p>
+          <h4>For project managers</h4>
+          <p><span class="conv">Convention</span>Set a date to come back to the list. NIST asks for periodic review of AI risk management, with roles and how often decided in advance.</p>
+          <h4>For developers</h4>
+          <p><span class="conv">Convention</span>Keep the first step easy to undo, so it can be reversed if a check finds a problem.</p>
+        </div>
+      </details>
+    </li>
+  </ol>
+</section>
+
+<section aria-labelledby="list-h">
+  <div class="panel">
+    <h2 id="list-h"><span class="tag">// The checklist</span></h2>
+    <p><span class="conv">Convention</span>Answer each question yes, no or not sure in your own notes. This page does not add up answers, give a score or say whether you pass.</p>
+    <p><span class="conv">Convention</span>Each group names the sources it draws on. The wording of every question is this example's.</p>
+    <div class="groups">
+      <div class="group">
+        <h3>1. What we use AI for</h3>
+        <p class="from">Based on: NIST, UK government AI Playbook</p>
+        <ol>
+          <li>Do we have one written list of every way the office uses AI, or plans to, with a named owner for each?</li>
+          <li>For each use, have we written down what it is for, and what it must not be used for?</li>
+          <li>Have we asked whether AI is the right tool for each job, or whether something we already have would do?</li>
+        </ol>
+      </div>
+      <div class="group">
+        <h3>2. Rules and policy</h3>
+        <p class="from">Based on: NIST, UK government AI Playbook</p>
+        <ol start="4">
+          <li>Is there a written policy, the office's own or the wider organisation's, on how AI may be used in project work?</li>
+          <li>Have we asked our legal and data protection advisers which laws and rules apply to each use?</li>
+          <li>Does the policy cover AI tools and data that come from outside suppliers?</li>
+        </ol>
+      </div>
+      <div class="group">
+        <h3>3. Data</h3>
+        <p class="from">Based on: ICO, UK government AI Playbook, UK project delivery report</p>
+        <ol start="7">
+          <li>Do we know what information each use sends into the tool, including personal data and commercially sensitive data?</li>
+          <li>Have we asked our data protection lead whether a data protection impact assessment is needed and, if so, started it early?</li>
+          <li>Is the project data the tool will read complete, current and recorded the same way across projects?</li>
+        </ol>
+      </div>
+      <div class="group">
+        <h3>4. People and roles</h3>
+        <p class="from">Based on: NIST, ICO, UK government AI Playbook</p>
+        <ol start="10">
+          <li>Is one named person accountable for each AI use?</li>
+          <li>Has a senior leader accepted responsibility for the risks of using AI in the office's work?</li>
+          <li>Does everyone know who to tell when an AI output looks wrong?</li>
+        </ol>
+      </div>
+      <div class="group">
+        <h3>5. Skills</h3>
+        <p class="from">Based on: NIST, UK government AI Playbook, EU AI Act Article 4, European Commission</p>
+        <ol start="13">
+          <li>Have the people using each tool learned what it does and where it is weak, including that it can give confident but wrong answers?</li>
+          <li>Is the training matched to each person's role and what they already know?</li>
+          <li>Do the office's leaders understand the risks as well as the opportunities?</li>
+        </ol>
+      </div>
+      <div class="group">
+        <h3>6. Human checks</h3>
+        <p class="from">Based on: NIST, UK government AI Playbook, UK project delivery report</p>
+        <ol start="16">
+          <li>For each use, is it written down who checks the output before it is used, and how?</li>
+          <li>Do outputs that feed higher risk decisions get checked by a person?</li>
+          <li>Do reviewers know that AI outputs can be accepted without question, or dismissed, because it is hard to see how they were produced?</li>
+        </ol>
+      </div>
+      <div class="group">
+        <h3>7. Records</h3>
+        <p class="from">Based on: OECD, ICO, UK government AI Playbook</p>
+        <ol start="19">
+          <li>Can we tell which AI tool helped produce a report or decision, and what information went into it?</li>
+          <li>Are our decisions about using AI, and the reasons for them, written down?</li>
+          <li>Have we agreed how to show readers that a document was drafted with AI help?</li>
+        </ol>
+        <p class="note"><span class="conv">Convention</span>The UK government AI Playbook asks for automated public replies to be labelled. Labelling internal documents is this example's choice.</p>
+      </div>
+      <div class="group">
+        <h3>8. A way to stop</h3>
+        <p class="from">Based on: NIST, UK government AI Playbook</p>
+        <ol start="22">
+          <li>Is a named person allowed to pause or stop an AI use if its results are not what was intended?</li>
+          <li>Could the office keep working, for example by writing its reports by hand, if a tool were stopped?</li>
+          <li>Do we check each use on a schedule after it starts?</li>
+          <li>Is there a plan for retiring a tool, including what happens to its data?</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="fit-h">
+  <div class="panel">
+    <h2 id="fit-h"><span class="tag">// Make it fit your company</span></h2>
+    <p><span class="conv">Convention</span>You do not need a new app. The checklist can live in tools the office already uses.</p>
+    <ul class="plain">
+      <li><strong>The questions.</strong> A shared document or spreadsheet with three columns: the question, your answer, and a short note on why.</li>
+      <li><strong>The gaps.</strong> The office's existing action or risk log, with an owner and a date for each gap.</li>
+      <li><strong>The review.</strong> A standing item in a governance meeting the office already holds.</li>
+      <li><strong>The size of your office.</strong> A small office may answer every question in one sitting, and a large one may split the groups between owners.</li>
+    </ul>
+    <p><span class="conv">Convention</span>Drop or reword questions that do not fit, and add your own. Write down what you changed and why.</p>
+    <p><span class="conv">Convention</span><strong>Settle these first:</strong> who owns the list, who can stop an AI use, and who your legal and data protection advisers are.</p>
+  </div>
+</section>
+
+<section aria-labelledby="src-h">
+  <div class="panel src">
+    <h2 id="src-h"><span class="tag">// Sources and limits</span></h2>
+    <p>This checklist is an example design, not a standard, an assessment or a certification. It does not score anyone. This is not legal advice, and it does not tell you what the law requires. The examples are invented. The research note behind this page is in this project's research folder. Every source listed below was opened and read on 2026-11-30.</p>
+
+    <h3 class="tag sub" style="--k:var(--soft)">Where practice varies</h3>
+    <ul class="plain">
+      <li><strong>Law, framework or guidance.</strong> NIST's framework and Playbook are voluntary. The OECD principles are guidance for people and organisations working with AI. The UK government AI Playbook is written for government and public sector bodies. The ICO guidance is about data protection law and is under review after changes made by the Data (Use and Access) Act. Article 4 of the EU AI Act sets an AI literacy duty for providers and deployers within its scope. Whether any of these apply to you is a question for your advisers.</li>
+      <li><strong>Scoring.</strong> NIST says its actions are not a checklist, and it does not prescribe templates. A draft UK self assessment, AI Management Essentials, planned to rate each section, and the government's response of February 2026 says it will not be published. No source we read gives an agreed readiness score or pass mark, so this page has none.</li>
+      <li><strong>Training.</strong> The European Commission says its AI literacy rule needs no certificate and no single course, and that keeping records of training is optional. <span class="conv">Convention</span>Other organisations may set their own expectations.</li>
+      <li><strong>Labelling.</strong> No source we read asks for internal project documents to be labelled as AI drafted.</li>
+      <li><strong>Project office shapes.</strong> APM describes embedded, central and hub and spoke offices, so who owns each question varies.</li>
+    </ul>
+
+    <h3 class="tag sub" style="--k:var(--soft)">Limits</h3>
+    <ul class="plain">
+      <li>Not covered: security testing, contract terms with suppliers, testing how well a model performs, and the risk categories of any law.</li>
+      <li>The PMI page on project office roles returned an access error and could not be read, so nothing here is attributed to it. The final part of the UK government AI Playbook page was not read.</li>
+      <li>The EU AI Act text was read from a public reproduction, not the official journal.</li>
+      <li>This page makes no claim that being ready improves any outcome.</li>
+    </ul>
+
+    <h3 class="tag sub" style="--k:var(--soft)">Sources read</h3>
+    <ol class="plain src">
+      <li>AI Risk Management Framework (AI RMF 1.0), NIST AI 100-1 (2023), US National Institute of Standards and Technology. Voluntary. <a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">nvlpubs.nist.gov</a></li>
+      <li>AI RMF Playbook, Govern section, NIST. <a href="https://airc.nist.gov/airmf-resources/playbook/govern/">airc.nist.gov</a></li>
+      <li>AI Playbook for the UK Government, GOV.UK. Read in part. <a href="https://www.gov.uk/government/publications/ai-playbook-for-the-uk-government/artificial-intelligence-playbook-for-the-uk-government-html">gov.uk</a></li>
+      <li>Guidance for using the AI Management Essentials tool (consultation), UK Department for Science, Innovation and Technology. <a href="https://www.gov.uk/government/consultations/ai-management-essentials-tool/guidance-for-using-the-ai-management-essentials-tool">gov.uk</a></li>
+      <li>AI Management Essentials tool: government response (February 2026), UK Department for Science, Innovation and Technology. <a href="https://www.gov.uk/government/consultations/ai-management-essentials-tool/outcome/guidance-for-using-the-ai-management-essentials-tool-government-response">gov.uk</a></li>
+      <li>What are the accountability and governance implications of AI? UK Information Commissioner's Office. Under review. <a href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/artificial-intelligence/guidance-on-ai-and-data-protection/what-are-the-accountability-and-governance-implications-of-ai/">ico.org.uk</a></li>
+      <li>OECD AI Principles overview, OECD.AI. <a href="https://oecd.ai/en/ai-principles">oecd.ai</a></li>
+      <li>OECD AI Principle 1.5, Accountability, OECD.AI. <a href="https://oecd.ai/en/dashboards/ai-principles/P9">oecd.ai</a></li>
+      <li>Data Analytics and AI in Government Project Delivery (2024), Infrastructure and Projects Authority with CDDO, APM and the Major Projects Association, GOV.UK. <a href="https://www.gov.uk/government/publications/data-analytics-and-ai-in-government-project-delivery/data-analytics-and-ai-in-government-project-delivery">gov.uk</a></li>
+      <li>What is a PMO? Association for Project Management. <a href="https://www.apm.org.uk/resources/what-is-project-management/what-is-a-pmo/">apm.org.uk</a></li>
+      <li>EU AI Act, Article 4, AI literacy. Public reproduction. <a href="https://artificialintelligenceact.eu/article/4/">artificialintelligenceact.eu/article/4</a></li>
+      <li>AI Literacy: Questions and Answers, European Commission. <a href="https://digital-strategy.ec.europa.eu/en/faqs/ai-literacy-questions-answers">digital-strategy.ec.europa.eu</a></li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>A worked example from the ai-delivery-playbook project. Not legal advice. All examples here are invented. Nothing on this page runs code or collects anything.</p>
+</footer>
+</div>
+</body>
+</html>
