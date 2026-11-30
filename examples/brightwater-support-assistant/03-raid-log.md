@@ -4,7 +4,7 @@
 
 ## Risks
 
-| ID | What could go wrong | L | I | Score | Owner | What we are doing | Status |
+| ID | What could go wrong | Likelihood | Impact | Score | Owner | What we are doing | Status |
 |---|---|---|---|---|---|---|---|
 | R1 | A wrong draft is sent without being noticed | 2 | 3 | 6 | Priya Raman | Agent approves every reply, 20 replies reviewed weekly | Accepted by the sponsor, week 2 |
 | R2 | Personal details used where they should not be | 2 | 3 | 6 | Marcus Bell | Payment data excluded, sample checked in week 2 | Mitigated |
