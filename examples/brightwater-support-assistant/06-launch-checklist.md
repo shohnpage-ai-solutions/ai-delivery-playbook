@@ -37,6 +37,6 @@
 | Question | Answer |
 |---|---|
 | All boxes ticked or explained? | Yes |
-| Open red risk in the RAID log? | No |
+| Any red risk (score 6 or 9) still open and not accepted? | No. R1 was accepted by the sponsor in week 2, and R2 is mitigated |
 | Decision | GO |
 | Decided by and date | Dana Okafor, week 2 |

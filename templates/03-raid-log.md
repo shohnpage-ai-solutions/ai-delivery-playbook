@@ -4,7 +4,7 @@
 **Rule:** if it is not in the log, nobody owns it. Review the whole log in the weekly meeting, newest first.
 
 ## How to score a risk
-Likelihood and impact each from 1 (low) to 3 (high). Score = likelihood x impact. 6 or 9 means act now.
+Likelihood and impact each from 1 (low) to 3 (high). Score = likelihood x impact. 6 or 9 means act now. A **red** risk is a score of 6 or 9 that is still open. Mark each risk Open, Mitigated, or Accepted (accepted by a named person, with the reason).
 
 ## Risks (might happen)
 

@@ -39,6 +39,6 @@
 | Question | Answer |
 |---|---|
 | Are all boxes ticked or explained? | [yes or no] |
-| Any open red risk in the RAID log? | [yes or no] |
+| Any red risk (score 6 or 9) still open and not accepted? | [yes or no] |
 | Decision | [GO or NO-GO] |
 | Decided by and date | [name, date] |
