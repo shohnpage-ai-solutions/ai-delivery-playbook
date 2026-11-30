@@ -31,6 +31,8 @@ Also see [How an AI drafts a status update and a person signs it off](https://sh
 
 Also see [Where a person must sign off on AI work, and where they do not](https://shohnpage-ai-solutions.github.io/ai-delivery-playbook/human-sign-off/), a second worked example, on deciding which AI work needs a person to approve it.
 
+Also see [A small AI governance playbook, and what goes in it](https://shohnpage-ai-solutions.github.io/ai-delivery-playbook/ai-governance-playbook/), a third worked example, on what a small AI governance playbook contains.
+
 ## How to adapt it
 
 - Delete any section that does not apply, but write down why in the document so the next reader knows it was a choice.

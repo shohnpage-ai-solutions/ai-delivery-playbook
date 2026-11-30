@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A small AI governance playbook, and what goes in it</title>
+<meta name="description" content="What public frameworks say an AI governance playbook covers, and six plain steps a small team can take to start one, with the reasoning and sources behind each step.">
+<meta name="color-scheme" content="dark">
+<style>
+/* Style A: the ops console look. System fonts only, no scripts, no external requests. */
+:root{--bg:#020A14;--line:#0C4A60;--cyan:#14D1FF;--ink:#E6F1F7;--soft:#A3B8C6;--q:#14D1FF;--a:#5B9EFF;--b:#DB5CF0;--c:#FFB454;
+ --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:Menlo,Consolas,"Courier New",monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:17px/1.6 var(--sans);min-height:100vh;
+ background:radial-gradient(70% 50% at 82% 4%,rgba(10,58,82,.42),rgba(6,34,54,.14) 55%,rgba(2,10,20,0) 100%),
+ linear-gradient(rgba(20,209,255,.065) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(20,209,255,.065) 1px,transparent 1px) 0 0/48px 48px,var(--bg)}
+a{color:var(--cyan)}a:hover{color:#8FE3FA}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.wrap{max-width:900px;margin:0 auto;padding:0 22px}
+.tag{font:600 11.5px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--k,var(--cyan))}
+header{padding:48px 0 12px}
+h1{margin:14px 0 14px;font:700 clamp(28px,5vw,46px)/1.08 var(--sans);letter-spacing:.01em}
+.lede{margin:0;max-width:60ch;color:var(--soft);font-size:19px}
+h2{margin:0 0 12px;font:700 22px/1.2 var(--sans);letter-spacing:.02em}
+section{margin-top:46px}
+p{margin:0 0 12px;max-width:68ch}
+.panel{position:relative;background:rgba(4,18,31,.82);border:1px solid var(--line);padding:22px 22px 24px;box-shadow:0 0 22px rgba(20,209,255,.05)}
+.panel::before,.panel::after{content:"";position:absolute;width:13px;height:13px;border:0 solid var(--k,var(--cyan));pointer-events:none}
+.panel::before{top:-1px;left:-1px;border-top-width:1.5px;border-left-width:1.5px}.panel::after{right:-1px;bottom:-1px;border-bottom-width:1.5px;border-right-width:1.5px}
+
+/* flow graphic: a wide version and a tall version, one shown at a time */
+.flow{margin-top:18px}.flow svg{display:block;width:100%;height:auto}
+.flow .tall{display:none}
+svg text{font-family:var(--sans)}
+.mono{font-family:var(--mono)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 0;padding:0;list-style:none;font:600 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.legend li{display:flex;align-items:center;gap:8px}.legend i{flex:none;width:12px;height:12px;border:1.5px solid var(--k);background:color-mix(in srgb,var(--k) 22%,transparent)}
+
+/* what a playbook contains */
+.elements{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0 0;padding:0;list-style:none}
+.elements li{border:1px solid var(--line);border-top:3px solid var(--k);padding:12px 14px 10px;background:rgba(2,10,20,.55)}
+.elements b{display:block;font:600 11px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--k);margin-bottom:6px}
+.elements p{margin:0;font-size:15.5px}
+.elements .by{margin-top:6px;color:var(--soft);font-size:14px}
+
+/* the steps */
+ol.steps{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:18px}
+.step{--k:var(--q);border-left:3px solid var(--k)}
+.step h3{margin:6px 0 14px;font:700 21px/1.25 var(--sans)}
+.step .num{font:600 12px/1 var(--mono);letter-spacing:.22em;color:var(--k)}
+dl.facts{margin:0;display:grid;gap:12px}
+dl.facts div{display:grid;grid-template-columns:150px 1fr;gap:4px 16px}
+dt{font:600 11px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--k);padding-top:4px}
+dd{margin:0;max-width:62ch}
+
+details{margin-top:18px;border:1px solid var(--line);background:rgba(2,10,20,.55)}
+summary{cursor:pointer;list-style:none;padding:12px 14px;font:600 12px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--k);display:flex;gap:10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";flex:none;display:inline-block;width:18px;height:18px;line-height:15px;text-align:center;border:1.5px solid var(--k);font-size:15px}
+details[open] summary::before{content:"\2212"}
+details[open] summary{border-bottom:1px solid var(--line)}
+.more{padding:6px 16px 14px}
+.more h4{margin:16px 0 4px;font:600 11px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+.more p{margin:0 0 6px;font-size:16px}
+.note{border-left:2px solid var(--c);padding:2px 0 2px 12px;color:var(--soft);font-size:15.5px;margin:10px 0 0}
+.mini{margin:12px 0 0;padding:12px 14px;border:1px dashed #12586f;background:rgba(255,255,255,.02);font-size:15.5px}
+.mini b{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--b)}
+
+ul.plain{margin:0 0 12px;padding-left:20px;max-width:68ch}ul.plain li{margin:0 0 8px}
+.src li{margin:0 0 8px;overflow-wrap:anywhere}
+.conv{display:inline-block;font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#00131c;background:var(--soft);padding:3px 6px;margin-right:6px;vertical-align:1px}
+h3.sub{margin:18px 0 8px}
+footer{margin:48px 0 0;padding:16px 0 54px;border-top:1px solid var(--line);color:var(--soft);font-size:14.5px}
+
+@media (max-width:700px){
+ body{font-size:16.5px}header{padding-top:32px}
+ .flow .wide{display:none}.flow .tall{display:block;max-width:360px;margin:0 auto}
+ dl.facts div{grid-template-columns:1fr}dt{padding-top:0}
+ .panel{padding:18px 16px 20px}
+ .elements{grid-template-columns:1fr}
+}
+@media print{
+ html,body{background:#fff!important;color:#111}.panel{border-color:#999;box-shadow:none;background:none}.panel::before,.panel::after{display:none}
+ .tag,dt,.step .num,summary,.more h4,.mini b,.elements b{color:#111!important}.lede,.note,footer,.elements .by{color:#444}a{color:#003a8c}
+ details>*{display:block!important}.conv{background:#ddd;color:#111}
+ .flow .tall{display:none}.flow .wide{display:block}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="tag">// Worked example / AI governance</p>
+  <h1>A small AI governance playbook, and what goes in it</h1>
+  <p class="lede">A plain guide to what public AI frameworks cover, and six steps a small team can take to start a playbook of its own.</p>
+</header>
+
+<main>
+<section aria-labelledby="problem">
+  <div class="panel">
+    <h2 id="problem"><span class="tag">// The problem</span></h2>
+    <p>When a team picks up AI tools one at a time, it can lose track of who approved each use, what data it touches, and who to call when something goes wrong. Public frameworks describe what governing AI involves, but they are written for different audiences, and none we read hands a small team a finished playbook.</p>
+  </div>
+</section>
+
+<section aria-labelledby="flow-h">
+  <h2 id="flow-h"><span class="tag">// The steps at a glance</span></h2>
+  <div class="panel flow">
+    <svg class="wide" viewBox="0 0 1100 420" role="img" aria-labelledby="fw-t fw-d">
+      <title id="fw-t">Six steps from a list of AI uses to a running playbook</title>
+      <desc id="fw-d">Six boxes in two rows joined by arrows. Top row, left to right: step 1, name an owner and who decides; step 2, list every AI use; step 3, sort each use by risk. An arrow goes down to the bottom row, which runs right to left: step 4, set approval and review rules; step 5, train the people who use it; step 6, plan for problems and keep watching. A return arrow goes from step 6 back to step 2, labelled repeat on a schedule. Steps 1 and 2 are marked set up, steps 3 and 4 are marked decide, steps 5 and 6 are marked run.</desc>
+      <defs>
+        <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#4FB6D4"/></marker>
+        <marker id="arb" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#5B9EFF"/></marker>
+      </defs>
+      <g stroke-width="1.5">
+        <rect x="10" y="20" width="320" height="150" fill="#04212D" stroke="#14D1FF"/>
+        <rect x="390" y="20" width="320" height="150" fill="#04212D" stroke="#14D1FF"/>
+        <rect x="770" y="20" width="320" height="150" fill="#25102E" stroke="#DB5CF0"/>
+        <rect x="770" y="250" width="320" height="150" fill="#25102E" stroke="#DB5CF0"/>
+        <rect x="390" y="250" width="320" height="150" fill="#2A1D07" stroke="#FFB454"/>
+        <rect x="10" y="250" width="320" height="150" fill="#2A1D07" stroke="#FFB454"/>
+      </g>
+      <g stroke="#4FB6D4" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar)" fill="none">
+        <path d="M330 95 H386"/><path d="M710 95 H766"/><path d="M930 170 V246"/>
+        <path d="M770 325 H714"/><path d="M390 325 H334"/>
+      </g>
+      <path d="M170 250 V210 H550 V175" stroke="#5B9EFF" stroke-width="1.8" fill="none" marker-end="url(#arb)"/>
+      <text x="360" y="202" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" letter-spacing="1.4" fill="#5B9EFF">REPEAT ON A SCHEDULE</text>
+      <g text-anchor="middle">
+        <text x="170" y="50" class="mono" font-size="13" letter-spacing="1.6" fill="#14D1FF">STEP 1 / SET UP</text>
+        <text x="170" y="95" font-size="21" font-weight="700" fill="#D2F6FF">Name an owner</text><text x="170" y="122" font-size="21" font-weight="700" fill="#D2F6FF">and who decides</text>
+        <text x="550" y="50" class="mono" font-size="13" letter-spacing="1.6" fill="#14D1FF">STEP 2 / SET UP</text>
+        <text x="550" y="95" font-size="21" font-weight="700" fill="#D2F6FF">List every</text><text x="550" y="122" font-size="21" font-weight="700" fill="#D2F6FF">AI use</text>
+        <text x="930" y="50" class="mono" font-size="13" letter-spacing="1.6" fill="#DB5CF0">STEP 3 / DECIDE</text>
+        <text x="930" y="95" font-size="21" font-weight="700" fill="#F8DBFF">Sort each use</text><text x="930" y="122" font-size="21" font-weight="700" fill="#F8DBFF">by risk</text>
+        <text x="930" y="280" class="mono" font-size="13" letter-spacing="1.6" fill="#DB5CF0">STEP 4 / DECIDE</text>
+        <text x="930" y="325" font-size="21" font-weight="700" fill="#F8DBFF">Set approval and</text><text x="930" y="352" font-size="21" font-weight="700" fill="#F8DBFF">review rules</text>
+        <text x="550" y="280" class="mono" font-size="13" letter-spacing="1.6" fill="#FFB454">STEP 5 / RUN</text>
+        <text x="550" y="325" font-size="21" font-weight="700" fill="#FFE9C7">Train the people</text><text x="550" y="352" font-size="21" font-weight="700" fill="#FFE9C7">who use it</text>
+        <text x="170" y="280" class="mono" font-size="13" letter-spacing="1.6" fill="#FFB454">STEP 6 / RUN</text>
+        <text x="170" y="325" font-size="21" font-weight="700" fill="#FFE9C7">Plan for problems</text><text x="170" y="352" font-size="21" font-weight="700" fill="#FFE9C7">and keep watching</text>
+      </g>
+    </svg>
+    <svg class="tall" viewBox="0 0 360 930" role="img" aria-labelledby="ft-t ft-d">
+      <title id="ft-t">Six steps from a list of AI uses to a running playbook</title>
+      <desc id="ft-d">Six boxes from top to bottom joined by arrows. Step 1, name an owner and who decides. Step 2, list every AI use. Step 3, sort each use by risk. Step 4, set approval and review rules. Step 5, train the people who use it. Step 6, plan for problems and keep watching. A return arrow runs up the right side from step 6 back to step 2, labelled repeat on a schedule. Steps 1 and 2 are marked set up, steps 3 and 4 decide, steps 5 and 6 run.</desc>
+      <defs>
+        <marker id="ar2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#4FB6D4"/></marker>
+        <marker id="arb2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#5B9EFF"/></marker>
+      </defs>
+      <g stroke-width="1.5">
+        <rect x="10" y="10" width="310" height="110" fill="#04212D" stroke="#14D1FF"/>
+        <rect x="10" y="156" width="310" height="110" fill="#04212D" stroke="#14D1FF"/>
+        <rect x="10" y="302" width="310" height="110" fill="#25102E" stroke="#DB5CF0"/>
+        <rect x="10" y="448" width="310" height="110" fill="#25102E" stroke="#DB5CF0"/>
+        <rect x="10" y="594" width="310" height="110" fill="#2A1D07" stroke="#FFB454"/>
+        <rect x="10" y="740" width="310" height="110" fill="#2A1D07" stroke="#FFB454"/>
+      </g>
+      <g stroke="#4FB6D4" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar2)" fill="none">
+        <path d="M165 120 V152"/><path d="M165 266 V298"/><path d="M165 412 V444"/><path d="M165 558 V590"/><path d="M165 704 V736"/>
+      </g>
+      <path d="M320 795 H346 V211 H326" stroke="#5B9EFF" stroke-width="1.8" fill="none" marker-end="url(#arb2)"/>
+      <g text-anchor="middle">
+        <text x="165" y="38" class="mono" font-size="11" letter-spacing="1.6" fill="#14D1FF">STEP 1 / SET UP</text>
+        <text x="165" y="72" font-size="18" font-weight="700" fill="#D2F6FF">Name an owner</text><text x="165" y="96" font-size="18" font-weight="700" fill="#D2F6FF">and who decides</text>
+        <text x="165" y="184" class="mono" font-size="11" letter-spacing="1.6" fill="#14D1FF">STEP 2 / SET UP</text>
+        <text x="165" y="226" font-size="18" font-weight="700" fill="#D2F6FF">List every AI use</text>
+        <text x="165" y="330" class="mono" font-size="11" letter-spacing="1.6" fill="#DB5CF0">STEP 3 / DECIDE</text>
+        <text x="165" y="372" font-size="18" font-weight="700" fill="#F8DBFF">Sort each use by risk</text>
+        <text x="165" y="476" class="mono" font-size="11" letter-spacing="1.6" fill="#DB5CF0">STEP 4 / DECIDE</text>
+        <text x="165" y="510" font-size="18" font-weight="700" fill="#F8DBFF">Set approval and</text><text x="165" y="534" font-size="18" font-weight="700" fill="#F8DBFF">review rules</text>
+        <text x="165" y="622" class="mono" font-size="11" letter-spacing="1.6" fill="#FFB454">STEP 5 / RUN</text>
+        <text x="165" y="656" font-size="18" font-weight="700" fill="#FFE9C7">Train the people</text><text x="165" y="680" font-size="18" font-weight="700" fill="#FFE9C7">who use it</text>
+        <text x="165" y="768" class="mono" font-size="11" letter-spacing="1.6" fill="#FFB454">STEP 6 / RUN</text>
+        <text x="165" y="802" font-size="18" font-weight="700" fill="#FFE9C7">Plan for problems</text><text x="165" y="826" font-size="18" font-weight="700" fill="#FFE9C7">and keep watching</text>
+        <text x="175" y="886" class="mono" font-size="11" font-weight="700" letter-spacing="1.3" fill="#5B9EFF">BLUE ARROW: REPEAT ON A</text>
+        <text x="175" y="906" class="mono" font-size="11" font-weight="700" letter-spacing="1.3" fill="#5B9EFF">SCHEDULE, BACK TO STEP 2</text>
+      </g>
+    </svg>
+    <ul class="legend" aria-label="Key">
+      <li style="--k:var(--q)"><i></i>Set up</li><li style="--k:var(--b)"><i></i>Decide</li><li style="--k:var(--c)"><i></i>Run</li><li style="--k:var(--a)"><i></i>Repeat on a schedule</li>
+    </ul>
+    <p class="note"><span class="conv">Convention</span>The six steps and their order are this example's choice. NIST says its own actions are not a checklist or a fixed order of steps. Each step is written out in words below, so the picture is not the only way to follow it.</p>
+  </div>
+</section>
+
+<section aria-labelledby="el-h">
+  <div class="panel">
+    <h2 id="el-h"><span class="tag">// What a playbook usually covers</span></h2>
+    <p>These are the parts that come up across the public sources we read. Each card says which sources name it.</p>
+    <ul class="elements">
+      <li style="--k:var(--q)"><b>Roles and accountability</b><p>Who owns AI risk, who decides, and who answers for the result.</p><p class="by">Named by NIST, the OECD, UK government guidance, Singapore's framework, the UK data protection regulator, and project governance practice.</p></li>
+      <li style="--k:var(--q)"><b>A list of AI uses</b><p>One place that records each AI system or use, what it is for, and who owns it.</p><p class="by">Named by NIST, UK government guidance, and the UK AI Management Essentials material.</p></li>
+      <li style="--k:var(--b)"><b>Risk levels</b><p>A way to judge which uses need more care than others.</p><p class="by">Named by NIST, Singapore's framework, UK government guidance, and the EU AI Act, which uses its own classes.</p></li>
+      <li style="--k:var(--b)"><b>Approval and review</b><p>Who approves a use before it starts, and when it is looked at again.</p><p class="by">Named by NIST, UK government guidance, and Singapore's framework.</p></li>
+      <li style="--k:var(--c)"><b>Training</b><p>People who use or oversee AI know what it does and where it is weak.</p><p class="by">Named by NIST, Singapore's framework, UK government guidance, and the EU AI Act's AI literacy article.</p></li>
+      <li style="--k:var(--c)"><b>Problems and escalation</b><p>How a problem is reported, who looks at it, and when it goes higher.</p><p class="by">Named by NIST, UK government guidance, Singapore's framework, the EU AI Act for some systems, and project governance practice.</p></li>
+      <li style="--k:var(--c)"><b>Monitoring</b><p>Checking that a use still works as expected after it starts.</p><p class="by">Named by NIST, UK government guidance, Singapore's framework, and the EU AI Act for some systems.</p></li>
+      <li style="--k:var(--c)"><b>Records</b><p>Keeping enough of a trail to see what was decided, by whom, and why.</p><p class="by">Named by NIST, the OECD, UK government guidance, the UK data protection regulator, and the EU AI Act for some systems.</p></li>
+    </ul>
+    <p class="note">No source we read says a playbook must have a set number of parts, or that any list like this one is complete. The grouping into these eight cards is this example's choice.</p>
+  </div>
+</section>
+
+<section aria-labelledby="steps-h">
+  <h2 id="steps-h"><span class="tag">// The steps</span></h2>
+  <p><span class="conv">Convention</span>Start with a short version of each step and improve it on each review. A small playbook that people use is the aim here, not a complete one.</p>
+  <p>Open "More detail" for the reasoning, written for project managers and for developers.</p>
+  <ol class="steps">
+
+    <li class="panel step">
+      <span class="num">STEP 1 / SET UP</span>
+      <h3>Name an owner, and write down who decides</h3>
+      <p>Pick one person who owns the playbook. Write down who can approve a new AI use and who can pause one.</p>
+      <dl class="facts">
+        <div><dt>Why</dt><dd>The sources agree that someone must be accountable. NIST puts responsibility for decisions about AI risk with senior leadership, and UK government guidance suggests naming a senior person accountable for AI use in a project.</dd></div>
+      </dl>
+      <p class="mini"><b>Invented example</b><br>A small design studio names its operations lead as the owner, and its two founders as the people who approve new uses.</p>
+      <details><summary>More detail</summary>
+        <div class="more">
+          <h4>For project managers</h4>
+          <p><span class="conv">Convention</span>Ask who already approves new spending or new suppliers. That route can often carry AI approvals too.</p>
+          <p>Project governance practice sets limits of authority for each level and sends decisions beyond those limits to the level above (APM, PRINCE2 wiki).</p>
+          <p>UK data protection guidance says the data protection risks of AI cannot be handed to data scientists or engineering teams alone.</p>
+          <h4>For developers</h4>
+          <p><span class="conv">Convention</span>Ask who can switch an AI feature off, and make sure that person actually can.</p>
+          <p>NIST suggests keeping the people who build a system separate from the people who test it.</p>
+          <h4>What to record</h4>
+          <p><span class="conv">Convention</span>The owner, the approvers, who can pause a use, and the date each was agreed.</p>
+          <h4>Who decides</h4>
+          <p><span class="conv">Convention</span>Senior leadership names the owner and the approvers.</p>
+        </div>
+      </details>
+    </li>
+
+    <li class="panel step">
+      <span class="num">STEP 2 / SET UP</span>
+      <h3>List every AI use</h3>
+      <p>Make one list of the places the team uses AI, including tools bought from other companies.</p>
+      <dl class="facts">
+        <div><dt>Why</dt><dd>NIST suggests a named person or team keeps an inventory of AI systems, covering all systems where possible, or at least the high risk ones. UK government guidance suggests recording each system's purpose, risks, data, owner and key dates.</dd></div>
+      </dl>
+      <p class="mini"><b>Invented example</b><br>The studio lists a writing assistant for proposals, an image tool for mood boards, and a meeting note taker.</p>
+      <details><summary>More detail</summary>
+        <div class="more">
+          <h4>For project managers</h4>
+          <p><span class="conv">Convention</span>Ask each person what they use, and ask again at every review, because new uses get added quietly.</p>
+          <p><span class="conv">Convention</span>This example adds one more column to the list: who or what the output affects.</p>
+          <p class="note">Sources differ on scope. NIST prefers listing every system. Singapore's framework says it is not meant for ordinary software packages that happen to gain AI features. Decide which you will list, and write the choice down.</p>
+          <h4>For developers</h4>
+          <p>NIST's suggestions for what to record include links to documentation and code, incident response plans, and contact details for the people responsible.</p>
+          <p>Where a tool comes from another company, note who supplies it. NIST has a separate set of suggestions for AI from third parties.</p>
+          <h4>What to record</h4>
+          <p><span class="conv">Convention</span>One row per use, with the details above and the date it was added.</p>
+          <h4>Who decides</h4>
+          <p><span class="conv">Convention</span>The playbook owner keeps the list, and every use has its own named owner.</p>
+        </div>
+      </details>
+    </li>
+
+    <li class="panel step" style="--k:var(--b)">
+      <span class="num">STEP 3 / DECIDE</span>
+      <h3>Sort each use by risk</h3>
+      <p>Give each use a level, such as low, medium or high, based on how much harm a mistake could do and how likely that is.</p>
+      <dl class="facts">
+        <div><dt>Why</dt><dd>NIST asks organisations to prioritise AI risks by risk level and potential impact, and says systems that interact with people directly may need higher priority. Singapore's framework weighs how severe a harm would be against how likely it is.</dd></div>
+      </dl>
+      <p class="mini"><b>Invented example</b><br>Mood board images: low. Meeting notes, which hold client names: medium. Proposal text sent to clients: high.</p>
+      <details><summary>More detail</summary>
+        <div class="more">
+          <h4>For project managers</h4>
+          <p><span class="conv">Convention</span>The names low, medium and high are this example's choice. Write down what each level means for your team, with one example of each, so two people would place the same use at the same level.</p>
+          <p>NIST does not set a risk tolerance for you. It says each organisation decides how much risk it will accept, and that this can differ between organisations.</p>
+          <p>Singapore's framework says severity and probability are not the only factors to weigh.</p>
+          <h4>For developers</h4>
+          <p><span class="conv">Convention</span>Ask what data the use reads and writes, whether personal data is involved, and whether a mistake can be undone.</p>
+          <p>UK data protection guidance says AI will often involve processing that calls for a data protection impact assessment, judged case by case. This page does not decide that for you.</p>
+          <p class="note">Laws can set their own risk classes. The EU AI Act places duties on systems it classes as high risk, using its own rules, and a team's own levels do not decide whether that law applies.</p>
+          <h4>What to record</h4>
+          <p><span class="conv">Convention</span>The level, the reason in one sentence, who set it, and when.</p>
+          <h4>Who decides</h4>
+          <p><span class="conv">Convention</span>The use's owner proposes a level, and the playbook owner agrees it.</p>
+        </div>
+      </details>
+    </li>
+
+    <li class="panel step" style="--k:var(--b)">
+      <span class="num">STEP 4 / DECIDE</span>
+      <h3>Set approval and review rules for each level</h3>
+      <p><span class="conv">Convention</span>For each risk level, decide who approves a new use before it starts, how often it is reviewed, and how much a person checks its output.</p>
+      <dl class="facts">
+        <div><dt>Why</dt><dd>NIST asks for processes that set how much risk management each system needs, and for periodic review. UK government guidance suggests a governance board that approves AI uses. Singapore's framework asks organisations to decide how much human involvement each AI decision needs.</dd></div>
+      </dl>
+      <p class="mini"><b>Invented example</b><br>Low: the owner approves, and the use is reviewed once a year. High: both founders approve, and a person checks every output before it reaches a client.</p>
+      <details><summary>More detail</summary>
+        <div class="more">
+          <h4>For project managers</h4>
+          <p>A new committee is not always needed. Singapore's framework says existing governance structures can be adapted, and UK government guidance says AI experts can sit on an existing board.</p>
+          <p><span class="conv">Convention</span>Write down what triggers an early review, such as a new data source, a new supplier version, or a complaint.</p>
+          <p>Singapore's framework also suggests reviewing governance when key people or the organisation's structure change.</p>
+          <h4>For developers</h4>
+          <p><span class="conv">Convention</span>Build the approval into the way a use is switched on, so an unapproved use cannot go live by accident.</p>
+          <p>UK government guidance asks for updates to AI systems to go through testing as part of change control. <span class="conv">Convention</span>Treat a new model or supplier version as a change that may need fresh approval.</p>
+          <h4>What to record</h4>
+          <p><span class="conv">Convention</span>Each approval: what was approved, by whom, at which level, and the next review date.</p>
+          <h4>Who decides</h4>
+          <p><span class="conv">Convention</span>The approver named for that level in step 1.</p>
+        </div>
+      </details>
+    </li>
+
+    <li class="panel step" style="--k:var(--c)">
+      <span class="num">STEP 5 / RUN</span>
+      <h3>Train the people who use it</h3>
+      <p>Make sure everyone who uses or oversees an AI tool knows what it does, where it is weak, and what the playbook asks of them.</p>
+      <dl class="facts">
+        <div><dt>Why</dt><dd>NIST suggests AI risk training for staff and partners, suited to their roles. Singapore's framework says people who work directly with AI may need to interpret its output, while others should at least know its benefits, risks and limits, so they know when to raise a concern.</dd></div>
+      </dl>
+      <p class="mini"><b>Invented example</b><br>Before using the note taker, staff read a one page guide on what it tends to get wrong and how to tell the owner.</p>
+      <details><summary>More detail</summary>
+        <div class="more">
+          <h4>For project managers</h4>
+          <p><span class="conv">Convention</span>Match the depth of training to the role: the person who approves needs more than the person who reads a summary.</p>
+          <p>The EU AI Act has an article on AI literacy that asks providers and deployers of AI systems to take measures to support it among their staff, taking account of people's knowledge and the context of use. This page does not tell you whether or how it applies to you.</p>
+          <h4>For developers</h4>
+          <p><span class="conv">Convention</span>Show a tool's known limits where people use it, not only in a separate document.</p>
+          <h4>What to record</h4>
+          <p><span class="conv">Convention</span>Who was trained on what, and when. Refresh the training when the tool changes.</p>
+          <h4>Who decides</h4>
+          <p><span class="conv">Convention</span>The playbook owner sets the training, and each use's owner makes sure its users have had it.</p>
+        </div>
+      </details>
+    </li>
+
+    <li class="panel step" style="--k:var(--c)">
+      <span class="num">STEP 6 / RUN</span>
+      <h3>Plan for problems, and keep watching</h3>
+      <p><span class="conv">Convention</span>Give people one clear way to report a problem with an AI use. Say who looks at it and who can pause the use, and review each use on the schedule set in step 4.</p>
+      <dl class="facts">
+        <div><dt>Why</dt><dd>NIST includes identifying incidents, ongoing monitoring and periodic review in its govern function. UK government guidance asks for escalation routes with named contacts, and for monitoring after release.</dd></div>
+      </dl>
+      <p class="mini"><b>Invented example</b><br>A client points out that a proposal offered a service the studio does not provide. A staff member reports it, the owner pauses that use until the cause is found, and the record notes what changed.</p>
+      <details><summary>More detail</summary>
+        <div class="more">
+          <h4>For project managers</h4>
+          <p><span class="conv">Convention</span>Decide in advance what counts as a problem worth reporting, who is told, and how quickly.</p>
+          <p>If a tool comes from a supplier, know how to reach them about a fault. NIST suggests contingency plans for failures in AI from third parties, and the EU AI Act gives deployers of high risk systems duties to tell the provider about some risks and serious incidents.</p>
+          <h4>For developers</h4>
+          <p>The OECD principles ask for traceability of datasets, processes and decisions. <span class="conv">Convention</span>Keep enough records to trace what happened: which version ran, what went in, what came out, and who approved it.</p>
+          <p>UK government guidance asks for releases that can be reversed, and for monitoring that catches drift, bias and wrong outputs. NIST also includes plans for retiring an AI system safely.</p>
+          <h4>What to record</h4>
+          <p><span class="conv">Convention</span>Each report, what was done, who decided, and what changed in the playbook as a result.</p>
+          <h4>Who decides</h4>
+          <p><span class="conv">Convention</span>The playbook owner, or the approver named for that risk level, decides whether a use is paused or stopped.</p>
+        </div>
+      </details>
+    </li>
+  </ol>
+  <p class="note">Then go back to step 2. NIST and Singapore's framework both describe review as ongoing, not a one off task. <span class="conv">Convention</span>How often you review is your team's choice.</p>
+</section>
+
+<section aria-labelledby="fit-h">
+  <div class="panel">
+    <h2 id="fit-h"><span class="tag">// Make it fit your company</span></h2>
+    <p><span class="conv">Convention</span>You do not need new software. A playbook can be a short shared document plus things your team already has.</p>
+    <ul class="plain">
+      <li><strong>The playbook itself.</strong> A short shared document: the owner, the approvers, what each risk level means, and the rules for each level.</li>
+      <li><strong>The list of AI uses.</strong> A shared spreadsheet or a table in your team's wiki, one row per use.</li>
+      <li><strong>Approvals.</strong> A "waiting for approval" status in the task tracker you already use, which only a named approver can move on.</li>
+      <li><strong>Problem reports.</strong> A shared form or a dedicated channel in your team chat, read by the owner.</li>
+      <li><strong>Reviews.</strong> A recurring calendar reminder for the owner, with the list attached.</li>
+      <li><strong>Training.</strong> A short guide kept next to the list, with a note of who has read it.</li>
+    </ul>
+    <p>If you already keep a risk register or a data protection process, connect the AI list to it rather than starting a separate one. Singapore's framework says AI risks can be managed within an organisation's existing risk management structure.</p>
+    <p><strong>Settle these first:</strong> <span class="conv">Convention</span>who owns the playbook, who can approve and who can pause a use, what each risk level means in your own words, and how a problem gets reported.</p>
+  </div>
+</section>
+
+<section aria-labelledby="src-h">
+  <div class="panel src">
+    <h2 id="src-h"><span class="tag">// Sources and limits</span></h2>
+    <p>This playbook is an example design. It is not a standard, and the six steps, their order and the risk level names are conventions to adapt, not rules. This is not legal advice, and this page does not tell you what the law requires of you. The examples are invented. The research note behind this page is in this project's research folder. Every source listed below was opened and read on 2026-11-30.</p>
+
+    <h3 class="tag sub" style="--k:var(--soft)">Where practice varies</h3>
+    <ul class="plain">
+      <li><strong>Voluntary or law.</strong> NIST's framework and playbook say they are voluntary. Singapore's framework says it is voluntary and that adopting it does not remove the duty to follow the law. UK government guidance mostly says "should", with some "must" items for UK government bodies. The UK AI Management Essentials material is a self assessment that is still being refined. The EU AI Act is law in the EU for the roles and systems it defines. The OECD pages we read did not state a legal status.</li>
+      <li><strong>Who it is written for.</strong> UK government guidance is written for the UK public sector. The UK AI Management Essentials material is aimed especially at small firms and start ups. Singapore's framework is aimed at organisations deploying AI at scale. NIST says it is for organisations of all sizes, and that smaller organisations may face different challenges.</li>
+      <li><strong>What goes on the list.</strong> NIST prefers listing every AI system. Singapore's framework is not meant for ordinary software packages that happen to gain AI features.</li>
+      <li><strong>How it is organised.</strong> UK government guidance suggests a governance board and an optional ethics committee. Singapore's framework says governance can be central or spread across teams, and existing structures can be adapted.</li>
+      <li><strong>Risk levels.</strong> No shared scale appears across the sources. NIST does not set a risk tolerance, Singapore's framework uses severity and probability, and the EU AI Act has its own classes.</li>
+      <li><strong>Provider or deployer.</strong> The EU AI Act sets different duties for a provider (who develops a system and puts it on the market under its own name) and a deployer (who uses one under its own authority). For high risk systems, providers have duties such as a quality management system, documentation and logs, and deployers have duties such as human oversight, monitoring and keeping logs. This page does not decide which, if any, applies to you. The copy we read lists dates when parts apply; check the official text for those.</li>
+      <li><strong>How many parts.</strong> No source we read says a playbook needs a set number of parts. NIST says its actions are not a checklist or an ordered set of steps.</li>
+    </ul>
+
+    <h3 class="tag sub" style="--k:var(--soft)">Limits</h3>
+    <ul class="plain">
+      <li>Not covered: building or selling AI systems, sector rules such as those in finance or health, data protection in depth, security, and buying AI from suppliers in depth.</li>
+      <li>These pages could not be opened by the automated reader, so nothing here is attributed to them: the ISO/IEC 42001 pages at iso.org (two addresses), and the ISO 31000 page at iso.org. The official EU AI Act text on EUR-Lex was not opened for this page. A PDPC web page about Singapore's approach opened but did not describe the framework, so the framework document itself was read instead.</li>
+      <li>The EU AI Act text was read from a public reproduction that is not the official journal site, even though it describes itself as the official text. Check the official text before relying on it.</li>
+      <li>Some UK guidance used here is under review or in consultation, and may change.</li>
+      <li>This page makes no claim that a playbook improves any outcome. It describes a design, with invented examples and no products.</li>
+    </ul>
+
+    <h3 class="tag sub" style="--k:var(--soft)">Sources read</h3>
+    <ol class="plain src">
+      <li>AI Risk Management Framework (AI RMF 1.0), NIST AI 100-1 (2023), US National Institute of Standards and Technology. Voluntary. <a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">nvlpubs.nist.gov</a></li>
+      <li>AI RMF Playbook, Govern section, NIST. <a href="https://airc.nist.gov/airmf-resources/playbook/govern/">airc.nist.gov</a></li>
+      <li>OECD AI Principles overview, OECD.AI. <a href="https://oecd.ai/en/ai-principles">oecd.ai/en/ai-principles</a></li>
+      <li>OECD AI Principle 1.5, Accountability, OECD.AI. <a href="https://oecd.ai/en/dashboards/ai-principles/P9">oecd.ai</a></li>
+      <li>EU AI Act, Article 3, Definitions. Public reproduction. <a href="https://artificialintelligenceact.eu/article/3/">artificialintelligenceact.eu/article/3</a></li>
+      <li>EU AI Act, Article 4, AI literacy. Public reproduction. <a href="https://artificialintelligenceact.eu/article/4/">artificialintelligenceact.eu/article/4</a></li>
+      <li>EU AI Act, Article 16, Obligations of providers of high-risk AI systems. Public reproduction. <a href="https://artificialintelligenceact.eu/article/16/">artificialintelligenceact.eu/article/16</a></li>
+      <li>EU AI Act, Article 26, Obligations of deployers of high-risk AI systems. Public reproduction. <a href="https://artificialintelligenceact.eu/article/26/">artificialintelligenceact.eu/article/26</a></li>
+      <li>What are the accountability and governance implications of AI? UK Information Commissioner's Office. Under review. <a href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/artificial-intelligence/guidance-on-ai-and-data-protection/what-are-the-accountability-and-governance-implications-of-ai/">ico.org.uk</a></li>
+      <li>Artificial Intelligence Playbook for the UK Government, GOV.UK. <a href="https://www.gov.uk/government/publications/ai-playbook-for-the-uk-government/artificial-intelligence-playbook-for-the-uk-government-html">gov.uk</a></li>
+      <li>AI Management Essentials tool, consultation page, Department for Science, Innovation and Technology, GOV.UK. <a href="https://www.gov.uk/government/consultations/ai-management-essentials-tool">gov.uk</a></li>
+      <li>Guidance for using the AI Management Essentials tool: government response, GOV.UK. <a href="https://www.gov.uk/government/consultations/ai-management-essentials-tool/outcome/guidance-for-using-the-ai-management-essentials-tool-government-response">gov.uk</a></li>
+      <li>Model Artificial Intelligence Governance Framework, second edition (2020), Info-communications Media Development Authority and Personal Data Protection Commission, Singapore. Voluntary. <a href="https://www.pdpc.gov.sg/-/media/files/pdpc/pdf-files/resource-for-organisation/ai/sgmodelaigovframework2.pdf">pdpc.gov.sg</a></li>
+      <li>Organization theme, PRINCE2 wiki by EMPII Group. Not an AXELOS publication. <a href="https://prince2.wiki/theme/organization/">prince2.wiki/theme/organization</a></li>
+      <li>What is governance? Association for Project Management. <a href="https://www.apm.org.uk/resources/what-is-project-management/what-is-governance/">apm.org.uk</a></li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>A worked example from the ai-delivery-playbook project. Not legal advice. All examples here are invented. Nothing on this page runs code or collects anything.</p>
+</footer>
+</div>
+</body>
+</html>
