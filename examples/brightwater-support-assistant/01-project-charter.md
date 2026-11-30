@@ -31,7 +31,7 @@ Help Brightwater support agents answer delivery questions faster, without loweri
 | What does a person always do? | The agent reads, edits and sends every reply. |
 | What data does it see? | Ticket text, order status, delivery policy pages. No payment details. |
 | What must it never do? | Send a message itself, promise a refund, or quote a date not in the order system. |
-| How do we stop it quickly? | The support manager can turn it off in one setting. |
+| How do we stop it quickly? | The technical lead can turn it off in one setting, with the support manager as backup. |
 | How are mistakes found? | Every draft and every edit is logged. A team lead reviews 20 a week. |
 
 ## 6. People
