@@ -27,6 +27,8 @@ Ready-to-use project templates for running AI and automation work, with a worked
 
 [Brightwater Logistics, Support Reply Assistant](examples/brightwater-support-assistant/README.md) is a fictional pilot where an AI drafts replies and a person approves every one. It shows all six templates filled in, including a project that is Amber and what a clear decision record looks like.
 
+Also see [How an AI drafts a status update and a person signs it off](examples/status-update-workflow.html), a worked example of an AI workflow with a human sign-off. It is an HTML file, so download it and open it in a browser to see the design.
+
 ## How to adapt it
 
 - Delete any section that does not apply, but write down why in the document so the next reader knows it was a choice.

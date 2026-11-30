@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How an AI drafts a status update and a person signs it off</title>
+<meta name="description" content="A worked example of an AI workflow with a human sign-off: an AI drafts a project status update, a check compares it to the project records, and a person reviews, edits and approves it.">
+<meta name="color-scheme" content="dark">
+<style>
+/* Style A: the ops console look. System fonts only, no scripts, no external requests. */
+:root{--bg:#020A14;--line:#0C4A60;--cyan:#14D1FF;--ink:#E6F1F7;--soft:#A3B8C6;--ai:#14D1FF;--check:#DB5CF0;--person:#5B9EFF;--record:#FFB454;
+ --sans:"Inter Tight","Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono","IBM Plex Mono",Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:17px/1.6 var(--sans);min-height:100vh;
+ background:radial-gradient(70% 50% at 82% 4%,rgba(10,58,82,.42),rgba(6,34,54,.14) 55%,rgba(2,10,20,0) 100%),
+ linear-gradient(rgba(20,209,255,.065) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(20,209,255,.065) 1px,transparent 1px) 0 0/48px 48px,var(--bg)}
+a{color:var(--cyan)}a:hover{color:#8FE3FA}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.wrap{max-width:900px;margin:0 auto;padding:0 22px}
+.tag{font:600 11.5px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--c,var(--cyan))}
+header{padding:48px 0 12px}
+h1{margin:14px 0 14px;font:700 clamp(28px,5vw,46px)/1.08 var(--sans);letter-spacing:.01em}
+.lede{margin:0;max-width:60ch;color:var(--soft);font-size:19px}
+h2{margin:0 0 12px;font:700 22px/1.2 var(--sans);letter-spacing:.02em}
+section{margin-top:46px}
+p{margin:0 0 12px;max-width:68ch}
+.panel{position:relative;background:rgba(4,18,31,.82);border:1px solid var(--line);padding:22px 22px 24px;box-shadow:0 0 22px rgba(20,209,255,.05)}
+.panel::before,.panel::after{content:"";position:absolute;width:13px;height:13px;border:0 solid var(--c,var(--cyan));pointer-events:none}
+.panel::before{top:-1px;left:-1px;border-top-width:1.5px;border-left-width:1.5px}.panel::after{right:-1px;bottom:-1px;border-bottom-width:1.5px;border-right-width:1.5px}
+
+/* flow graphic: a wide version and a tall version, one shown at a time */
+.flow{margin-top:18px}.flow svg{display:block;width:100%;height:auto}
+.flow .tall{display:none}
+svg text{font-family:var(--sans)}
+.mono{font-family:var(--mono)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 0;padding:0;list-style:none;font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.legend li{display:flex;align-items:center;gap:8px}.legend i{width:12px;height:12px;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 22%,transparent)}
+
+/* the five steps */
+ol.steps{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:18px}
+.step{--c:var(--ai);border-left:3px solid var(--c)}
+.step h3{margin:6px 0 14px;font:700 21px/1.25 var(--sans)}
+.step .num{font:600 12px/1 var(--mono);letter-spacing:.22em;color:var(--c)}
+dl.facts{margin:0;display:grid;gap:12px}
+dl.facts div{display:grid;grid-template-columns:150px 1fr;gap:4px 16px}
+dt{font:600 11px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--c);padding-top:4px}
+dd{margin:0;max-width:62ch}
+.person-gate{display:inline-block;margin:0 0 4px;font:600 10.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#00131c;background:var(--person);padding:5px 8px}
+
+details{margin-top:18px;border:1px solid var(--line);background:rgba(2,10,20,.55)}
+summary{cursor:pointer;list-style:none;padding:12px 14px;font:600 12px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--c);display:flex;gap:10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";display:inline-block;width:18px;height:18px;line-height:15px;text-align:center;border:1.5px solid var(--c);font-size:15px}
+details[open] summary::before{content:"\2212"}
+details[open] summary{border-bottom:1px solid var(--line)}
+.more{padding:6px 16px 14px}
+.more h4{margin:16px 0 4px;font:600 11px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+.more p{margin:0 0 6px;font-size:16px}
+.note{border-left:2px solid var(--record);padding:2px 0 2px 12px;color:var(--soft);font-size:15.5px;margin:10px 0 0}
+.mini{margin:12px 0 0;padding:12px 14px;border:1px dashed #12586f;background:rgba(255,255,255,.02);font-size:15.5px}
+.mini b{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--check)}
+
+ul.plain{margin:0 0 12px;padding-left:20px;max-width:68ch}ul.plain li{margin:0 0 8px}
+.src li{margin:0 0 8px;overflow-wrap:anywhere}
+.conv{display:inline-block;font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#00131c;background:var(--soft);padding:3px 6px;margin-right:6px;vertical-align:1px}
+footer{margin:48px 0 0;padding:16px 0 54px;border-top:1px solid var(--line);color:var(--soft);font-size:14.5px}
+
+@media (max-width:700px){
+ body{font-size:16.5px}header{padding-top:32px}
+ .flow .wide{display:none}.flow .tall{display:block;max-width:360px;margin:0 auto}
+ dl.facts div{grid-template-columns:1fr}dt{padding-top:0}
+ .panel{padding:18px 16px 20px}
+}
+@media print{
+ html,body{background:#fff!important;color:#111}.panel{border-color:#999;box-shadow:none;background:none}.panel::before,.panel::after{display:none}
+ .tag,dt,.step .num,summary,.more h4,.mini b{color:#111!important}.lede,.note,footer{color:#444}a{color:#003a8c}
+ details>*{display:block!important}.person-gate,.conv{background:#ddd;color:#111}
+ .flow .tall{display:none}.flow .wide{display:block}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="tag">// Worked example / AI workflow</p>
+  <h1>How an AI drafts a status update and a person signs it off</h1>
+  <p class="lede">A simple workflow any team can rebuild with the tools it already has. The AI does the typing. A person keeps the decision.</p>
+</header>
+
+<main>
+<section aria-labelledby="problem">
+  <div class="panel">
+    <h2 id="problem"><span class="tag">// The problem</span></h2>
+    <p>Status updates take time to write, and the people who read them need them to be accurate. An AI can write a first draft quickly, but a person has to decide what goes out under their name.</p>
+    <p>The example below shows one way to get the speed of the draft and keep the accountability. Everything in it is invented, and it names no products.</p>
+  </div>
+</section>
+
+<section aria-labelledby="flow-h">
+  <h2 id="flow-h"><span class="tag">// The workflow at a glance</span></h2>
+  <div class="panel flow">
+    <svg class="wide" viewBox="0 0 1100 250" role="img" aria-labelledby="fw-t fw-d">
+      <title id="fw-t">The five steps of the workflow</title>
+      <desc id="fw-d">Five boxes in a row, left to right. Step 1, the AI drafts. Step 2, a check compares the draft to the project records. Steps 3 and 4 sit inside a bracket labelled a person decides: step 3 the person reviews what was flagged, step 4 the person edits and approves. Step 5, the update goes out and the record is kept.</desc>
+      <defs><marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#4FB6D4"/></marker></defs>
+      <rect x="406" y="14" width="508" height="222" fill="rgba(91,158,255,.06)" stroke="#5B9EFF" stroke-width="1.2" stroke-dasharray="6 5"/>
+      <text x="660" y="36" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" letter-spacing="2.4" fill="#9DB4D6">A PERSON DECIDES</text>
+      <g stroke-width="1.5">
+        <rect x="10" y="62" width="160" height="150" fill="#04212D" stroke="#14D1FF"/>
+        <rect x="210" y="62" width="170" height="150" fill="#25102E" stroke="#DB5CF0"/>
+        <rect x="420" y="62" width="220" height="150" fill="#0A1A36" stroke="#5B9EFF"/>
+        <rect x="680" y="62" width="220" height="150" fill="#0A1A36" stroke="#5B9EFF"/>
+        <rect x="940" y="62" width="150" height="150" fill="#2A1D07" stroke="#FFB454"/>
+      </g>
+      <g stroke="#4FB6D4" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar)" fill="none">
+        <path d="M170 137 H206"/><path d="M380 137 H416"/><path d="M640 137 H676"/><path d="M900 137 H936"/>
+      </g>
+      <g text-anchor="middle">
+        <text x="90" y="92" class="mono" font-size="11" letter-spacing="1.6" fill="#14D1FF">STEP 1 / AI</text>
+        <text x="90" y="130" font-size="19" font-weight="700" fill="#D2F6FF">The AI</text><text x="90" y="154" font-size="19" font-weight="700" fill="#D2F6FF">drafts</text>
+        <text x="295" y="92" class="mono" font-size="11" letter-spacing="1.6" fill="#DB5CF0">STEP 2 / CHECK</text>
+        <text x="295" y="124" font-size="17" font-weight="700" fill="#F8DBFF">A check compares</text><text x="295" y="147" font-size="17" font-weight="700" fill="#F8DBFF">the draft to</text><text x="295" y="170" font-size="17" font-weight="700" fill="#F8DBFF">the records</text>
+        <text x="530" y="92" class="mono" font-size="11" letter-spacing="1.6" fill="#5B9EFF">STEP 3 / PERSON</text>
+        <text x="530" y="130" font-size="19" font-weight="700" fill="#D6E6FF">The person reviews</text><text x="530" y="154" font-size="19" font-weight="700" fill="#D6E6FF">what was flagged</text>
+        <text x="790" y="92" class="mono" font-size="11" letter-spacing="1.6" fill="#5B9EFF">STEP 4 / PERSON</text>
+        <text x="790" y="130" font-size="19" font-weight="700" fill="#D6E6FF">The person edits</text><text x="790" y="154" font-size="19" font-weight="700" fill="#D6E6FF">and approves</text>
+        <text x="1015" y="92" class="mono" font-size="11" letter-spacing="1.6" fill="#FFB454">STEP 5 / RECORD</text>
+        <text x="1015" y="124" font-size="17" font-weight="700" fill="#FFE9C7">It goes out,</text><text x="1015" y="147" font-size="17" font-weight="700" fill="#FFE9C7">and the</text><text x="1015" y="170" font-size="17" font-weight="700" fill="#FFE9C7">record is kept</text>
+      </g>
+    </svg>
+    <svg class="tall" viewBox="0 0 360 860" role="img" aria-labelledby="ft-t ft-d">
+      <title id="ft-t">The five steps of the workflow</title>
+      <desc id="ft-d">Five boxes from top to bottom. Step 1, the AI drafts. Step 2, a check compares the draft to the project records. Steps 3 and 4 sit inside a bracket labelled a person decides: step 3 the person reviews what was flagged, step 4 the person edits and approves. Step 5, the update goes out and the record is kept.</desc>
+      <defs><marker id="ar2" markerWidth="9" markerHeight="9" refX="4.5" refY="7" orient="auto"><path d="M0,0 L9,0 L4.5,8 Z" fill="#4FB6D4"/></marker></defs>
+      <rect x="8" y="296" width="344" height="316" fill="rgba(91,158,255,.06)" stroke="#5B9EFF" stroke-width="1.2" stroke-dasharray="6 5"/>
+      <text x="180" y="318" text-anchor="middle" class="mono" font-size="11" font-weight="700" letter-spacing="2.2" fill="#9DB4D6">A PERSON DECIDES</text>
+      <g stroke-width="1.5">
+        <rect x="30" y="10" width="300" height="108" fill="#04212D" stroke="#14D1FF"/>
+        <rect x="30" y="156" width="300" height="108" fill="#25102E" stroke="#DB5CF0"/>
+        <rect x="30" y="330" width="300" height="108" fill="#0A1A36" stroke="#5B9EFF"/>
+        <rect x="30" y="486" width="300" height="108" fill="#0A1A36" stroke="#5B9EFF"/>
+        <rect x="30" y="662" width="300" height="108" fill="#2A1D07" stroke="#FFB454"/>
+      </g>
+      <g stroke="#4FB6D4" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar2)" fill="none">
+        <path d="M180 118 V152"/><path d="M180 264 V292"/><path d="M180 438 V482"/><path d="M180 618 V658"/>
+      </g>
+      <g text-anchor="middle">
+        <text x="180" y="40" class="mono" font-size="11" letter-spacing="1.6" fill="#14D1FF">STEP 1 / AI</text><text x="180" y="80" font-size="20" font-weight="700" fill="#D2F6FF">The AI drafts</text>
+        <text x="180" y="186" class="mono" font-size="11" letter-spacing="1.6" fill="#DB5CF0">STEP 2 / CHECK</text><text x="180" y="218" font-size="18" font-weight="700" fill="#F8DBFF">A check compares the</text><text x="180" y="241" font-size="18" font-weight="700" fill="#F8DBFF">draft to the records</text>
+        <text x="180" y="360" class="mono" font-size="11" letter-spacing="1.6" fill="#5B9EFF">STEP 3 / PERSON</text><text x="180" y="400" font-size="20" font-weight="700" fill="#D6E6FF">Reviews what was flagged</text>
+        <text x="180" y="516" class="mono" font-size="11" letter-spacing="1.6" fill="#5B9EFF">STEP 4 / PERSON</text><text x="180" y="556" font-size="20" font-weight="700" fill="#D6E6FF">Edits and approves</text>
+        <text x="180" y="692" class="mono" font-size="11" letter-spacing="1.6" fill="#FFB454">STEP 5 / RECORD</text><text x="180" y="724" font-size="18" font-weight="700" fill="#FFE9C7">It goes out, and the</text><text x="180" y="747" font-size="18" font-weight="700" fill="#FFE9C7">record is kept</text>
+      </g>
+    </svg>
+    <ul class="legend" aria-label="Key">
+      <li style="--c:var(--ai)"><i></i>AI</li><li style="--c:var(--check)"><i></i>Check</li><li style="--c:var(--person)"><i></i>Person</li><li style="--c:var(--record)"><i></i>Record</li>
+    </ul>
+    <p class="note">The steps are listed in words below, so the picture is not the only way to follow the workflow.</p>
+  </div>
+</section>
+
+<section aria-labelledby="steps-h">
+  <h2 id="steps-h"><span class="tag">// The five steps</span></h2>
+  <p>Each step says who does it, what they see and why the step is there. Open "More detail" for the reasoning behind it, written for project managers and for developers.</p>
+  <ol class="steps">
+
+    <li class="panel step" style="--c:var(--ai)">
+      <span class="num">STEP 1</span>
+      <h3>The AI drafts the update</h3>
+      <dl class="facts">
+        <div><dt>Who does it</dt><dd>An AI writing assistant.</dd></div>
+        <div><dt>What it sees</dt><dd>The project records (the task list, the risk list and the last update) and a fixed layout for the update: a headline, what got done, what is next, what help is needed, and the top risks.</dd></div>
+        <div><dt>Why this step exists</dt><dd>It gives the person a full first draft to react to, so they edit instead of typing from a blank page.</dd></div>
+      </dl>
+      <details><summary>More detail</summary>
+        <div class="more">
+          <h4>For project managers</h4>
+          <p>A fixed layout means every update reads the same way, so readers know where to look. This example puts the headline first and the ask right under it. That is a design choice, not a rule: plain writing guidance says to state the main point first, but it does not set an order for the sections.</p>
+          <h4>For developers</h4>
+          <p>Give the AI only the records it needs and the layout, nothing else. Save its output as a draft marked "not approved". The AI leaves the green, amber or red rating empty. Choosing it is a judgement, and one public delivery guide describes it as exactly that, not a calculation, so this example keeps it with the person.</p>
+          <h4>What to log</h4>
+          <p>The records the AI was shown, the layout version, and the draft it produced.</p>
+        </div>
+      </details>
+    </li>
+
+    <li class="panel step" style="--c:var(--check)">
+      <span class="num">STEP 2</span>
+      <h3>A check compares the draft to the project records</h3>
+      <dl class="facts">
+        <div><dt>Who does it</dt><dd>An automatic check. It follows fixed rules, so it gives the same answer every time.</dd></div>
+        <div><dt>What it sees</dt><dd>The draft next to the records. It marks anything that does not line up.</dd></div>
+        <div><dt>Why this step exists</dt><dd>A draft can say something the records do not show, or leave out something they do. The check finds those gaps before a person has to.</dd></div>
+      </dl>
+      <p class="mini"><b>Invented example</b><br>The draft says all tasks are on schedule. The records show one task marked late. The check raises a flag that shows both side by side.</p>
+      <details><summary>More detail</summary>
+        <div class="more">
+          <h4>For project managers</h4>
+          <p>Decide with your team which records count as the truth, and what "does not line up" means, before you build anything. Published research on IT project status reporting describes reports that lean optimistic and bad news that gets held back. Comparing the draft to the records is this example's way of making omissions easier to spot. That is a design choice, not a proven fix.</p>
+          <h4>For developers</h4>
+          <p>Useful rules to start with: every task, date or amount named in the draft matches a record; every open risk in the records appears in the draft or is marked as left out on purpose; every request for help names who and by when; the rating is still empty. Each flag shows what the draft says, what the record says, and which line is affected. The check never edits the draft.</p>
+          <h4>What to log</h4>
+          <p>Every flag the check raised, with the text on both sides.</p>
+          <p class="note">A check only sees what the records contain. If the records are out of date, the check cannot know.</p>
+        </div>
+      </details>
+    </li>
+
+    <li class="panel step" style="--c:var(--person)">
+      <span class="num">STEP 3</span>
+      <p style="margin:0"><span class="person-gate">A person decides</span></p>
+      <h3>The person reviews what was flagged</h3>
+      <dl class="facts">
+        <div><dt>Who does it</dt><dd>The project lead, a named person.</dd></div>
+        <div><dt>What they see</dt><dd>The draft, with each flag shown beside the line it is about.</dd></div>
+        <div><dt>Why this step exists</dt><dd>Only the person knows the context behind the records, and only the person is accountable for what is sent.</dd></div>
+      </dl>
+      <details><summary>More detail</summary>
+        <div class="more">
+          <h4>For project managers</h4>
+          <p>The person answers every flag in one of two ways: fix the draft, or keep it and say why. Flags are a prompt to look closely. They are not a full review, so the person still reads the whole update.</p>
+          <h4>For developers</h4>
+          <p>Show flags in context, never as a separate list the person can skip. Do not fix anything automatically. Keep the answer to each flag as a small record: what the person chose, and the reason if they kept the text.</p>
+          <h4>What to log</h4>
+          <p>The person's answer to each flag, with their name and the time.</p>
+        </div>
+      </details>
+    </li>
+
+    <li class="panel step" style="--c:var(--person)">
+      <span class="num">STEP 4</span>
+      <p style="margin:0"><span class="person-gate">A person decides</span></p>
+      <h3>The person edits and approves</h3>
+      <dl class="facts">
+        <div><dt>Who does it</dt><dd>The same named person.</dd></div>
+        <div><dt>What they see</dt><dd>The editable draft, the empty rating to choose, and an approve button. Approve stays switched off until every flag has an answer and a rating is chosen.</dd></div>
+        <div><dt>Why this step exists</dt><dd>Approving puts a name on the update. It makes clear that a person, not the AI, decided what was sent.</dd></div>
+      </dl>
+      <details><summary>More detail</summary>
+        <div class="more">
+          <h4>For project managers</h4>
+          <p>Agree who may approve, and what each colour means to your readers, before the first update goes out. Organisations define the colours differently: public guides and practitioner material each give different meanings, so no single definition can be assumed. One practitioner guide recommends teams agree their own.</p>
+          <h4>For developers</h4>
+          <p>Treat approval as a locked version. When the person approves, store the exact text, the rating, their name and the time, and make that version read only. Any later edit creates a new draft that goes through the same steps. The send step reads only from an approved version, never from a draft.</p>
+          <h4>What to log</h4>
+          <p>The approved text, the rating chosen, who approved it and when.</p>
+        </div>
+      </details>
+    </li>
+
+    <li class="panel step" style="--c:var(--record)">
+      <span class="num">STEP 5</span>
+      <h3>The update goes out and the record is kept</h3>
+      <dl class="facts">
+        <div><dt>Who does it</dt><dd>The workflow sends the approved text to its readers, and the system saves the record.</dd></div>
+        <div><dt>What they see</dt><dd>Readers see the update with the approver's name on it. The team can open the saved record.</dd></div>
+        <div><dt>Why this step exists</dt><dd>If someone asks later what was said, and who agreed it, the answer is on file.</dd></div>
+      </dl>
+      <details><summary>More detail</summary>
+        <div class="more">
+          <h4>For project managers</h4>
+          <p>How often to send is agreed per project. In PRINCE2 the frequency is set in the communication management approach (per an unofficial PRINCE2 wiki). In Scrum there is no required status report, and progress is inspected with stakeholders in the Sprint Review, a working session. A written update can sit alongside that and does not replace it.</p>
+          <h4>For developers</h4>
+          <p>Only add to the record, never edit it. Link the pieces together: the records shown, the draft, the flags, the answers, the approved version and the send. That way one update can be traced from start to finish.</p>
+          <h4>What to log</h4>
+          <p>The send itself: who it went to and when, tied to the approved version.</p>
+        </div>
+      </details>
+    </li>
+  </ol>
+</section>
+
+<section aria-labelledby="fit-h">
+  <div class="panel">
+    <h2 id="fit-h"><span class="tag">// Make it fit your company</span></h2>
+    <p>You do not need a new app. Each part of this workflow can live in a tool your team already uses.</p>
+    <ul class="plain">
+      <li><strong>The records.</strong> Use wherever your team already tracks tasks and risks, such as a task board or a shared spreadsheet. The workflow reads from there.</li>
+      <li><strong>The AI draft.</strong> Use the AI assistant your company already approves for work use. Give it only the records and the layout.</li>
+      <li><strong>The check.</strong> A small script, or a step in the automation tool you already have, that compares the draft to the records using the rules in step 2.</li>
+      <li><strong>The approval.</strong> Use the way your team already signs things off: a review request, a form, or a message that needs a named person to confirm.</li>
+      <li><strong>Sending and keeping the record.</strong> Send through the email or chat channel readers already use, and save the record in a shared folder or in the history of the task.</li>
+    </ul>
+    <p><strong>Settle four things first:</strong> which records count as the truth, who may approve, what the AI is allowed to see, and what each colour means to your readers. Then try it on one project and compare the AI draft with what the person finally sends.</p>
+  </div>
+</section>
+
+<section aria-labelledby="src-h">
+  <div class="panel src">
+    <h2 id="src-h"><span class="tag">// Sources and limits</span></h2>
+    <p>This workflow is an example design. It is not a researched standard, and the steps are design choices. The research notes behind it are in this project's research folder. Every source below was opened and read on 2026-11-30.</p>
+
+    <h4 class="tag" style="margin:18px 0 8px;--c:var(--soft)">Where practice varies</h4>
+    <ul class="plain">
+      <li>No source read gives one standard meaning for green, amber and red. A UK government delivery guide uses five levels, one vendor guide uses On Track, At Risk and Off Track, and a practitioner blog uses its own. <span class="conv">Convention</span>The three meanings used in the playbook this example comes from are one team's choice.</li>
+      <li>The UK government guide treats the rating as a judgement, not a calculation.</li>
+      <li>Scrum prescribes no status report and inspects progress with stakeholders in a working session. PRINCE2 practice uses a written report to a project board. Both aim to bring problems into view early.</li>
+      <li>No source read sets a length or a time limit for an update. Any such limit is a team's convention.</li>
+    </ul>
+
+    <h4 class="tag" style="margin:18px 0 8px;--c:var(--soft)">Limits</h4>
+    <ul class="plain">
+      <li>Nothing from PMI or the PMBOK Guide is used. The PMI pages could not be opened by the automated reader, so nothing here is attributed to PMI.</li>
+      <li>The check only compares the draft to the records. It cannot tell whether the records are right.</li>
+      <li>This example makes no claim that the workflow improves any outcome. It describes a design, with invented data and no products.</li>
+    </ul>
+
+    <h4 class="tag" style="margin:18px 0 8px;--c:var(--soft)">Sources read</h4>
+    <ol class="plain src">
+      <li>The Scrum Guide (2020), scrumguides.org. <a href="https://scrumguides.org/scrum-guide.html">scrumguides.org/scrum-guide.html</a></li>
+      <li>Delivery Confidence Guide for Review Teams (2017), UK Infrastructure and Projects Authority. <a href="https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/638436/delivery_confidence_guide_for_review_teams.pdf">assets.publishing.service.gov.uk</a></li>
+      <li>The Loop, technique 3.3, define your status markers (2021), Atlassian. Vendor practice material, not research. <a href="https://atlassian.com/dam/jcr:d164f7ba-1fe7-4c1f-bec7-22967945c8b4/Loop-Technique_3-3_define-your-status-markers.pdf">atlassian.com</a></li>
+      <li>There's No Room For Watermelons (2010), an archived personal blog post on Microsoft Learn. Opinion, not research. <a href="https://learn.microsoft.com/en-us/archive/blogs/anitag/theres-no-room-for-watermelons">learn.microsoft.com</a></li>
+      <li>The Pitfalls of Project Status Reporting (2014), MIT Sloan Management Review. A summary of academic studies on IT project status reporting. <a href="https://sloanreview.mit.edu/article/the-pitfalls-of-project-status-reporting">sloanreview.mit.edu</a></li>
+      <li>Highlight report, PRINCE2 wiki by EMPII Group. Not an AXELOS publication. <a href="https://prince2.wiki/management-products/highlight-report">prince2.wiki/management-products/highlight-report</a></li>
+      <li>Top 10 Principles for Plain Language, U.S. National Archives. <a href="https://www.archives.gov/open/plain-writing/10-principles.html">archives.gov/open/plain-writing</a></li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>A worked example from the ai-delivery-playbook project. All data here is invented. Nothing on this page runs code or collects anything.</p>
+</footer>
+</div>
+</body>
+</html>
